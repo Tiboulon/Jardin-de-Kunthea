@@ -1097,6 +1097,24 @@ async function plotAction(i){const pl=S.plots[i];
  if(r<ferts.length){const f=ferts[r];S.inv.fert[f.id]--;const m=care(pl,f.v);save();fx('grow');toast(m?`${nm1(d.n)} a fini de pousser !`:'Ta plante a grandi\u00a0!');if(m)petals(16);render();checkNewVisitors();return}
  if(r===ferts.length){const c=await modal(`<h2>Arracher ${esc(d.n)} ?</h2><p>La parcelle sera libre. La plante est perdue.</p>`,[{t:'Annuler'},{t:'Arracher',c:'bad'}]);if(c===1){S.plots[i]=null;save();render()}}}
 
+/* ============ SAUVEGARDE ============ */
+function decodeBackup(input){const B64=/[A-Za-z0-9+/=_-]/;const raw=String(input).replace(/[\s\u00AD\u200B-\u200F\u2028\u2029\u2060\uFEFF]/g,'');const n=raw.length;
+ const show=(i)=>{const ch=raw[i];return `« ${ch} » (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}) en position ${i+1}`};
+ const tech=`${n} car. · début : ${raw.slice(0,14)} · fin : ${raw.slice(-12)}`;
+ const h=raw.search(/JARDIN[12]/i);if(h<0)return {msg:`Je ne trouve pas « JARDIN » au début du code (${n} caractères reçus).`,tech};
+ let rest=raw.slice(h).replace(/^JARDIN[12]:?/i,''),want=0;const v2=/^JARDIN2/i.test(raw.slice(h));
+ if(v2){const m=rest.match(/^(\d+):?/);if(m){want=+m[1];rest=rest.slice(m[0].length)}}
+ let c='',badPos=-1;for(let i=0;i<rest.length;i++){if(B64.test(rest[i]))c+=rest[i];else{badPos=raw.length-rest.length+i;if(c.length<20)return {msg:'Caractère inattendu dans le code.',tech:tech+' · '+show(badPos)};break}}
+ const badInfo=()=>badPos>=0?{msg:'Le code contient un caractère qui n’est pas à sa place : il a sûrement été modifié pendant la copie.',tech:tech+' · '+show(badPos)}:null;
+ if(want&&c.length<want)return {msg:`Le code est incomplet : il manque ${want-c.length} caractères à la fin.`,tech};
+ const attempt=x=>{try{x=x.replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');x+='='.repeat((4-x.length%4)%4);const b=atob(x);let t;try{t=decodeURIComponent(escape(b))}catch(e){t=b}const d=JSON.parse(t);return d&&typeof d==='object'&&d.xp!==undefined?d:null}catch(e){return null}};
+ for(let k=0;k<=16&&k<c.length;k++){const d=attempt(c.slice(0,c.length-k));if(d)return {data:d}}
+ c=c.replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');c+='='.repeat((4-c.length%4)%4);
+ let bin;try{bin=atob(c)}catch(e){const bad=[...rest].findIndex(ch=>!B64.test(ch));return {msg:'Le code contient des caractères abîmés.',tech:tech+(bad>=0?' · '+show(raw.length-rest.length+bad):' · base64')}}
+ let txt;try{txt=decodeURIComponent(escape(bin))}catch(e){txt=bin}
+ let data;try{data=JSON.parse(txt)}catch(e){if(badInfo())return badInfo();const m=String(e.message).match(/(\d+)/);return {msg:'Le code a été modifié pendant la copie (contenu abîmé).',tech:tech+' · JSON '+(m?'vers '+m[1]:'')+' · '+txt.slice(0,30)}}
+ if(!data||typeof data!=='object'||data.xp===undefined)return {msg:'Ce code ne contient pas de partie de jardin.',tech};
+ return {data}}
 /* ============ ÉVÉNEMENTS ============ */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
  if(a==='tab'){tab=d.tab;render();scrollTo(0,0);if(tab==='garden')checkNewVisitors()}
@@ -1138,10 +1156,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='tg'){S[d.k]=!S[d.k];document.body.classList.toggle('nokm',!S.km);save();render()}
  if(a==='bk'){S.lastBackup=new Date().toLocaleDateString('fr-FR');S.bkAt=S.lessons;save();const b64=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const code='JARDIN2:'+b64.length+':'+b64;let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(err){}
   if(tab!=='me')tab='me';render();$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">${ok?'Code copié ! Colle-le dans un message à Thibault.':'Sélectionne tout le code ci-dessous et copie-le :'}</p><textarea class="inp" readonly rows="4" style="font-size:12px">${esc(code)}</textarea>`;const ta=$('#bkbox textarea');ta.addEventListener('focus',()=>ta.select());if(!ok){ta.focus();ta.select()}else toast('Code de sauvegarde copié !')}
- if(a==='rs'){$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">Colle ton code ici :</p><textarea class="inp" id="rsin" rows="4" style="font-size:12px" placeholder="JARDIN1:…"></textarea><button class="btn" style="margin-top:10px" data-act="rsgo">Restaurer</button>`;$('#rsin').focus()}
- if(a==='rsgo'){let data=null,diag='';try{const raw=$('#rsin').value.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g,'');const m2=raw.match(/JARDIN2:?(\d+):?([A-Za-z0-9+/=_-]+)/),m=raw.match(/JARDIN1:?([A-Za-z0-9+/=_-]{20,})/);let c=(m2?m2[2]:m?m[1]:raw.replace(/[^A-Za-z0-9+/=_-]/g,''));if(m2&&c.length<+m2[1]){diag=`Le code est incomplet : il manque ${+m2[1]-c.length} caractères à la fin. Recopie-le en entier.`;throw 0}c=c.replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');c+='='.repeat((4-c.length%4)%4);data=JSON.parse(decodeURIComponent(escape(atob(c))));if(typeof data!=='object'||data.xp===undefined)data=null}catch(err){}
-  if(!data){const n=$('#rsin').value.replace(/\s/g,'').length;await modal(`<h2>Code non reconnu</h2><p>${esc(diag||`J’ai reçu ${n} caractères. Un code complet commence par « JARDIN » et fait plusieurs centaines de caractères. Vérifie qu’il est copié en entier.`)}</p>${K('លេខកូដមិនត្រឹមត្រូវ ឬមិនពេញលេញ។ សូមចម្លងលេខកូដទាំងមូល។')}`,[{t:'OK'}]);return}
-  const r=await modal(`<h2>Restaurer ?</h2><p>${data.xp} XP · ${usd(data.coins)} · ${data.lessons||0} leçons.<br>Ta progression actuelle sera remplacée.</p>`,[{t:'Restaurer'},{t:'Annuler',c:'ghost'}]);if(r===0){S=migrate(data);save();fx('win');petals();tab='home';render();toast('Jardin restauré !');welcome()}}
+ if(a==='rs'){$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">Colle ton code ici :</p><textarea class="inp" id="rsin" rows="4" style="font-size:16px" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="JARDIN…"></textarea><div style="display:grid;gap:10px;margin-top:10px"><button class="btn ghost" data-act="rspaste">Coller le code${K('បិទភ្ជាប់លេខកូដ')}</button><button class="btn" data-act="rsgo">Restaurer${K('យកមកវិញ')}</button></div>`;$('#rsin').focus()}
+ if(a==='rsgo'){const res=decodeBackup($('#rsin').value);
+  if(!res.data){await modal(`<h2>Code non reconnu</h2><p>${esc(res.msg)}</p>${K('លេខកូដមិនត្រឹមត្រូវ ឬមិនពេញលេញ។ សូមចម្លងលេខកូដទាំងមូល។')}<p style="font:12px/1.4 ui-monospace,monospace;word-break:break-all;color:var(--soft)">${esc(res.tech)}</p>`,[{t:'OK'}]);return}
+  const data=res.data;const r=await modal(`<h2>Restaurer ?</h2><p>${data.xp} XP · ${usd(data.coins)} · ${data.lessons||0} leçons.<br>Ta progression actuelle sera remplacée.</p>`,[{t:'Restaurer'},{t:'Annuler',c:'ghost'}]);if(r===0){S=migrate(data);save();fx('win');petals();tab='home';document.body.classList.toggle('nokm',!S.km);render();toast('Jardin restauré\u00a0!');welcome()}}
+ if(a==='rspaste'){try{const t=await navigator.clipboard.readText();$('#rsin').value=t;toast('Code collé ('+t.replace(/\s/g,'').length+' caractères)')}catch(err){toast('Appuie longuement dans la case, puis « Coller ».')}}
  if(a==='reset'){const r=await modal('<h2>Réinitialiser la partie ?</h2><p>Tes dollars, ton jardin, tes étoiles et tes défis seront effacés. Impossible de revenir en arrière (sauf avec un code de sauvegarde).</p>',[{t:'Annuler'},{t:'Tout effacer',c:'bad'}]);if(r!==1)return;const r2=await modal('<h2>Vraiment sûre ?</h2><p>Dernière confirmation.</p>',[{t:'Non, garder ma partie'},{t:'Oui, recommencer',c:'bad'}]);if(r2===1){S=fresh();save();tab='home';document.body.classList.toggle('nokm',!S.km);render();scrollTo(0,0);intro()}}
 });
 document.addEventListener('keydown',e=>{if(!R||e.key!=='Enter')return;const n=$('[data-act=next]');if(n){e.preventDefault();n.click()}});
