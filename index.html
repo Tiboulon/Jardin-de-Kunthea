@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#fff5f8">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@500;700;800;900&family=Kantumruy+Pro:wght@500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<style>@font-face{font-family:'Nunito';font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}@font-face{font-family:'Playfair Display';font-weight:700;font-display:swap;src:url(fonts/playfair-display-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Kantumruy Pro';font-weight:500;font-display:swap;src:url(fonts/kantumruy-pro-khmer-500-normal.woff2) format('woff2')}@font-face{font-family:'Kantumruy Pro';font-weight:600;font-display:swap;src:url(fonts/kantumruy-pro-khmer-600-normal.woff2) format('woff2')}</style>
 <style>
 /* VOICE: tendre, joueur, gratifiant — on apprend le français et le jardin pousse.
    IDEA: un carnet de jardinière : chaque leçon est un soin, chaque bonne réponse rapporte des dollars.
@@ -1139,7 +1139,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='bk'){S.lastBackup=new Date().toLocaleDateString('fr-FR');S.bkAt=S.lessons;save();const code='JARDIN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(err){}
   if(tab!=='me')tab='me';render();$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">${ok?'Code copié ! Colle-le dans un message à Thibault.':'Sélectionne tout le code ci-dessous et copie-le :'}</p><textarea class="inp" readonly rows="4" style="font-size:12px">${esc(code)}</textarea>`;const ta=$('#bkbox textarea');ta.addEventListener('focus',()=>ta.select());if(!ok){ta.focus();ta.select()}else toast('Code de sauvegarde copié !')}
  if(a==='rs'){$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">Colle ton code ici :</p><textarea class="inp" id="rsin" rows="4" style="font-size:12px" placeholder="JARDIN1:…"></textarea><button class="btn" style="margin-top:10px" data-act="rsgo">Restaurer</button>`;$('#rsin').focus()}
- if(a==='rsgo'){let data=null;try{const c=$('#rsin').value.trim().replace(/^JARDIN1:/,'').replace(/\s+/g,'');data=JSON.parse(decodeURIComponent(escape(atob(c))));if(typeof data!=='object'||data.xp===undefined)data=null}catch(err){}
+ if(a==='rsgo'){let data=null;try{const raw=$('#rsin').value.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g,'');const m=raw.match(/JARDIN1:?([A-Za-z0-9+/=_-]{20,})/);let c=(m?m[1]:raw.replace(/[^A-Za-z0-9+/=_-]/g,'')).replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');c+='='.repeat((4-c.length%4)%4);data=JSON.parse(decodeURIComponent(escape(atob(c))));if(typeof data!=='object'||data.xp===undefined)data=null}catch(err){}
   if(!data){toast('Ce code ne fonctionne pas. Vérifie qu’il est complet.');return}
   const r=await modal(`<h2>Restaurer ?</h2><p>${data.xp} XP · ${usd(data.coins)} · ${data.lessons||0} leçons.<br>Ta progression actuelle sera remplacée.</p>`,[{t:'Restaurer'},{t:'Annuler',c:'ghost'}]);if(r===0){S=migrate(data);save();fx('win');petals();tab='home';render();toast('Jardin restauré !');welcome()}}
  if(a==='reset'){const r=await modal('<h2>Réinitialiser la partie ?</h2><p>Tes dollars, ton jardin, tes étoiles et tes défis seront effacés. Impossible de revenir en arrière (sauf avec un code de sauvegarde).</p>',[{t:'Annuler'},{t:'Tout effacer',c:'bad'}]);if(r!==1)return;const r2=await modal('<h2>Vraiment sûre ?</h2><p>Dernière confirmation.</p>',[{t:'Non, garder ma partie'},{t:'Oui, recommencer',c:'bad'}]);if(r2===1){S=fresh();save();tab='home';document.body.classList.toggle('nokm',!S.km);render();scrollTo(0,0);intro()}}
@@ -1156,6 +1156,7 @@ async function intro(){if(!S.intro||S.welcome)return;S.intro=0;save();
  ${st(5,'Chaque jour, 3 défis te donnent des cadeaux.','រៀងរាល់ថ្ងៃ មានបេសកកម្ម ៣ ដែលផ្ដល់រង្វាន់។')}
  <p class="intro" style="font-size:13px">Tu peux cacher le khmer dans l’onglet « Moi ».<span class="kmalways" lang="km">អ្នកអាចបិទភាសាខ្មែរនៅក្នុងផ្ទាំង « Moi »។</span></p>`,[{t:'C’est parti !<span class="kmalways" lang="km">ចាប់ផ្ដើម!</span>',c:'green'}])}
 document.body.classList.toggle('nokm',!S.km);day();save();render();welcome().then(intro);
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}}catch(e){}
 
 })();
 </script>
