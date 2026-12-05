@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Jardin de Kunthea</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Jardin">
+<meta name="theme-color" content="#fff5f8">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@500;700;800;900&family=Kantumruy+Pro:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre, joueur, gratifiant — on apprend le français et le jardin pousse.
+   IDEA: un carnet de jardinière : chaque leçon est un soin, chaque bonne réponse rapporte des dollars.
+   PICTURE: le jardin dessiné en SVG, avec ses parcelles, ses arbres fruitiers, ses décors et ses visiteurs.
+   COLOUR and TYPE: rose pétale dominant, prune pour l'encre, or pour l'argent, vert pour ce qui pousse ; Playfair Display + Nunito.
+   LAYOUT: application mobile d'une colonne (max 560px), barre du haut, navigation en bas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff5f8,#1d1120);--ink:light-dark(#3a1530,#f9e9f1);--soft:light-dark(#8a5a78,#c8a6bb);
+--card:light-dark(#ffffff,#2b1a2c);--blush:light-dark(#fde3ec,#3a2238);--line:light-dark(#f2cddb,#4a2e47);
+--rose:light-dark(#d9406f,#f2779f);--roseInk:#fff;--gold:#e7ad2a;--goldInk:light-dark(#8a5d00,#ffd36b);
+--leaf:light-dark(#3f8f57,#6cc487);--leafBg:light-dark(#e6f5ea,#1b3324);--bad:light-dark(#cc3b3b,#ff7b7b);--good:light-dark(#2f8f55,#6bd08f);
+--goodBg:light-dark(#e3f7ea,#183524);--badBg:light-dark(#fde6e6,#3d1b1f);--sky1:light-dark(#ffe1ea,#2a1636);--sky2:light-dark(#fff8fb,#3b2044)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.chip{display:flex;align-items:center;gap:6px;font-weight:900;padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:15px;white-space:nowrap}
+.chip.money{color:var(--goldInk)}.chip.fire{color:#e8622a}
+.top .lv{margin-left:auto;font-size:13px}
+.coin{width:20px;height:20px;flex:none}
+.view{padding:16px 14px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav div{display:flex;max-width:560px;width:100%}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;padding:6px 2px;border-radius:14px;color:var(--soft);min-height:52px}
+.nav button.on{color:var(--rose);background:var(--blush)}
+.nav svg{width:26px;height:26px}
+h1.page{font-size:34px}
+.intro{color:var(--soft);font-weight:700;margin:4px 0 0}
+.sec{font-family:"Playfair Display",Georgia,serif;font-size:24px;margin:22px 0 10px}
+/* home */
+.hello h1{font-size:clamp(28px,8vw,40px)}
+.hello p{margin:2px 0 0;color:var(--soft);font-weight:700;font-size:14px}
+.quest{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
+.quest .tier{grid-row:span 3;width:58px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:11px;color:#fff;text-align:center;line-height:1.1}
+.quest b{font-size:15px;line-height:1.25}
+.quest small{color:var(--soft);font-weight:800}
+.quest .done{color:var(--leaf);font-weight:900}
+.bar{height:12px;border-radius:99px;background:var(--blush);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),#f59ab7);border-radius:99px;transition:width .5s}
+.bar.green i{background:linear-gradient(90deg,#3f8f57,#7fcf93)}
+.banner{display:flex;align-items:center;gap:12px;background:var(--leafBg);border:1px solid color-mix(in srgb,var(--leaf) 30%,transparent);border-radius:18px;padding:12px 14px;margin-top:12px;font-weight:800}
+.banner div{flex:1}
+.unit{margin:22px 0 8px;border-radius:22px;padding:16px;color:#fff;position:relative;overflow:hidden}
+.unit h2{font-size:26px;padding-right:76px}.unit p{margin:4px 0 0;font-weight:700;opacity:.92;font-size:14px;padding-right:76px}
+.unit .prog{margin-top:10px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
+.unit .prog .bar{background:rgba(255,255,255,.3)}.unit .prog .bar i{background:#fff}
+.unit .deco{position:absolute;right:4px;top:6px;width:80px;opacity:.95}
+.lock{margin:8px 0 0;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:14px;text-align:center;font-weight:700;color:var(--soft)}
+.path{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+.node{display:flex;flex-direction:column;align-items:center;width:150px;text-align:center}
+.node button{width:78px;height:78px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;box-shadow:0 5px 0 var(--line);transition:transform .15s}
+.node button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.node.done button{border-color:var(--rose);box-shadow:0 5px 0 color-mix(in srgb,var(--rose) 55%,#000)}
+.node.boss button{width:92px;height:92px;border-color:var(--gold);box-shadow:0 5px 0 #b07f12}
+.node svg{width:62px;height:62px}
+.node .lbl{font-weight:800;font-size:13px;margin-top:6px;line-height:1.2}
+.node .k{font-size:11px;color:var(--soft);font-weight:800}
+.stars{color:var(--gold);font-size:14px;letter-spacing:1px}.stars .off{color:var(--line)}
+/* buttons */
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:50px;padding:12px 20px;border-radius:16px;font-weight:900;font-size:17px;background:var(--rose);color:var(--roseInk);box-shadow:0 4px 0 color-mix(in srgb,var(--rose) 55%,#000);width:100%}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--rose) 55%,#000)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.gold{background:var(--gold);color:#3a2600;box-shadow:0 4px 0 #a87908}
+.btn.green{background:var(--leaf);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--leaf) 55%,#000)}
+.btn.good{background:var(--good);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--good) 55%,#000)}
+.btn.bad{background:var(--bad);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 55%,#000)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.small{font-size:14px;min-height:40px;padding:8px 14px;width:auto}
+.link{color:var(--rose);font-weight:800;text-decoration:underline;padding:8px}
+/* lesson */
+.lesson{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.lhead{display:flex;align-items:center;gap:12px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));max-width:560px;width:100%;margin:0 auto}
+.x{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--soft);font-size:26px;font-weight:900}
+.combo{font-weight:900;color:#e8622a;min-width:44px;text-align:right;font-size:15px}
+.ex{flex:1;overflow:auto;padding:8px 16px 20px;max-width:560px;width:100%;margin:0 auto}
+.kind{font-size:13px;font-weight:900;color:var(--rose);margin:6px 0 8px}
+.prompt{font-size:21px;font-weight:800;line-height:1.35;margin:0 0 18px}
+.prompt .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--rose);margin:0 4px;color:var(--rose)}
+.ctx{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--rose);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:600;font-size:16px;white-space:pre-line}
+.say{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--blush);color:var(--rose);vertical-align:middle;margin-right:8px;flex:none}
+.say svg{width:24px;height:24px}
+.say.big{width:96px;height:96px;border-radius:28px;margin:6px auto 12px;display:grid}
+.say.big svg{width:48px;height:48px}
+.slowbtn{display:block;margin:0 auto 16px;font-weight:800;color:var(--rose);padding:8px 14px;border-radius:12px;background:var(--blush)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line);min-height:56px}
+.opt.ok{border-color:var(--good);background:var(--goodBg);color:var(--good)}
+.opt.ko{border-color:var(--bad);background:var(--badBg);color:var(--bad)}
+.opt:disabled{cursor:default}
+.ans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:18px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:12px;padding:8px 12px;font-weight:800;font-size:17px;min-height:44px}
+.tile.used{visibility:hidden}
+.tile.ok{border-color:var(--good);background:var(--goodBg);color:var(--good)}
+.tile.ko{border-color:var(--bad);background:var(--badBg);color:var(--bad)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs div{display:grid;gap:10px;align-content:start}
+.pairs .opt{text-align:center;font-size:15px;padding:10px 8px}
+.sel{border-color:var(--rose)!important;background:var(--blush)!important}
+.pairs .done{opacity:.35;pointer-events:none}
+.inp{width:100%;font:inherit;font-size:18px;font-weight:700;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea.inp{resize:none;line-height:1.4}
+.accents{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.accents button{min-width:40px;min-height:40px;border-radius:10px;background:var(--blush);font-weight:800}
+.text{font-size:18px;font-weight:700;line-height:2.3;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.blank{display:inline-block;min-width:64px;min-height:36px;line-height:1.3;padding:4px 10px;margin:0 2px;border-radius:10px;border:2px dashed var(--rose);color:var(--rose);font-weight:900;vertical-align:middle;background:var(--blush)}
+.blank.fill{border-style:solid;background:var(--card)}
+.blank.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--rose) 35%,transparent)}
+.blank.ok{border-color:var(--good);color:var(--good);background:var(--goodBg);border-style:solid}
+.blank.ko{border-color:var(--bad);color:var(--bad);background:var(--badBg);border-style:solid}
+.blank s{opacity:.7;margin-right:6px}
+.winp{font:inherit;font-size:16px;font-weight:800;color:var(--rose);border:0;border-bottom:3px solid var(--rose);background:var(--blush);border-radius:8px 8px 0 0;padding:2px 6px;margin:0 2px;vertical-align:baseline}
+.winp.ok{color:var(--good);border-color:var(--good);background:var(--goodBg)}.winp.ko{color:var(--bad);border-color:var(--bad);background:var(--badBg)}
+.fix{display:block;font-size:14px;color:var(--good);font-weight:900;line-height:1.2}
+.sortbox{display:grid;gap:10px;margin-top:16px}
+.box{border:2px dashed var(--line);border-radius:16px;padding:10px;min-height:64px;background:var(--card);text-align:left}
+.box h4{margin:0 0 6px;font-size:15px;color:var(--rose)}
+.box .chips{display:flex;flex-wrap:wrap;gap:6px}
+.box .chips span{background:var(--goodBg);color:var(--good);border-radius:10px;padding:4px 8px;font-weight:800;font-size:14px}
+.foot{padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.foot>div{max-width:528px;margin:0 auto}
+.foot.good{background:var(--goodBg);border-color:transparent}.foot.bad{background:var(--badBg);border-color:transparent}
+.fbt{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;max-height:38vh;overflow:auto}
+.fbt h3{font-size:22px}.foot.good h3{color:var(--good)}.foot.bad h3{color:var(--bad)}
+.fbt p{margin:2px 0 0;font-weight:700;font-size:15px}
+.fbt .say{background:var(--card)}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;font-size:16px}
+.rule h2{font-size:28px;margin-bottom:6px}
+.rule p{margin:8px 0}.rule ul{margin:8px 0;padding-left:20px}
+.rule b{color:var(--rose);cursor:pointer;border-bottom:1px dotted}
+.rule .tbl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--blush);padding:10px 12px;border-radius:12px;margin:8px 0}
+/* result */
+.res{text-align:center;padding-top:20px}
+.res h1{font-size:40px}
+.bigstars{font-size:54px;color:var(--gold);letter-spacing:4px;margin:10px 0}.bigstars .off{color:var(--line)}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tally div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.tally b{display:block;font-size:26px;font-family:"Playfair Display",serif}
+.tally small{font-weight:800;color:var(--soft)}
+.grew{background:var(--leafBg);border-radius:16px;padding:10px 14px;font-weight:800;color:var(--leaf);margin:8px 0;text-align:left}
+/* garden */
+.scene{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(var(--sky1),var(--sky2))}
+.scene svg{display:block;width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.stats>span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+.plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plot{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:150px;text-align:center}
+.plot svg{width:100%;max-width:90px;height:84px}
+.plot b{font-size:13px;line-height:1.15}
+.plot small{font-size:12px;color:var(--soft);font-weight:800;line-height:1.2}
+.plot.empty{border-style:dashed;background:transparent;justify-content:center;color:var(--soft);font-weight:800}
+.plot.ready{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+.plot .bar{height:8px;width:80%;flex:none;margin-top:4px}
+.vis{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vis:first-child{border-top:0}
+.vis .ic{width:48px;height:48px;border-radius:14px;background:var(--blush);display:grid;place-items:center;flex:none}
+.vis .ic svg{width:40px;height:40px}
+.vis div{flex:1}.vis b{display:block}.vis small{color:var(--soft);font-weight:700}
+.vis.locked{opacity:.55}
+.inv{display:flex;flex-wrap:wrap;gap:8px}
+.inv span{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px}
+.inv svg{width:22px;height:26px}
+/* shop */
+.tabs{display:flex;gap:6px;background:var(--blush);padding:5px;border-radius:16px;margin:12px 0 16px}
+.tabs button{flex:1;padding:10px 4px;border-radius:12px;font-weight:900;font-size:14px;min-height:44px}
+.tabs button.on{background:var(--card);color:var(--rose);box-shadow:0 2px 0 var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.item .pic{width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:var(--blush)}
+.item .pic svg{width:76px;height:76px}
+.item .nm{font-weight:800;font-size:15px;line-height:1.2;min-height:36px;display:flex;align-items:center}
+.item .info{font-size:12px;color:var(--soft);font-weight:800;line-height:1.3}
+.item .own{font-size:12px;font-weight:900;color:var(--leaf)}
+.item .btn{min-height:42px;font-size:15px;padding:6px 10px;margin-top:auto}
+/* misc */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-weight:700}
+.toggle{width:54px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:var(--rose)}.toggle.on::after{left:26px}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(30,10,25,.55);display:grid;place-items:center;padding:20px}
+.modal>div{background:var(--card);border-radius:26px;padding:22px;max-width:400px;width:100%;text-align:center;animation:popin .3s;max-height:88vh;overflow:auto}
+.modal h2{font-size:26px;margin:6px 0}.modal p{font-weight:700}
+.modal .btns{display:grid;gap:10px;margin-top:16px}
+.modal .mpic svg{width:110px;height:110px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:95;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;animation:popin .25s;max-width:90vw;text-align:center}
+.pop{position:fixed;z-index:96;font-weight:900;color:var(--goldInk);font-size:22px;pointer-events:none;animation:up 1s forwards}
+.petal{position:fixed;top:-20px;z-index:97;width:14px;height:18px;border-radius:70% 0 70% 0;pointer-events:none;animation:fall linear forwards}
+.fly{animation:fly 3s ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(8px,-6px)}}
+@keyframes popin{from{transform:scale(.85);opacity:0}}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hide{display:none!important}
+.km,.kmalways{display:block;font-family:"Kantumruy Pro","Khmer OS","Khmer Sangam MN",sans-serif;font-weight:500;font-size:13px;line-height:1.45;color:var(--soft);letter-spacing:0;text-transform:none}
+.btn .km,.btn .kmalways,.tabs .km,.nav .km,.tier .km{color:inherit;opacity:.85;font-size:12px}
+.sec .km{font-size:13px;margin-top:2px}.tier .km{font-size:10px}.nav .km{font-size:10px;line-height:1.2}
+.kmin{font-family:"Kantumruy Pro",sans-serif;font-weight:500;font-size:13px;opacity:.85}
+.nokm .km,.nokm .kmin{display:none}
+.btn:has(.km),.btn:has(.kmalways){flex-direction:column;gap:0;line-height:1.2}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="top"></div>
+  <div class="view" id="view"><p>Chargement du jardin…</p></div>
+</div>
+<nav class="nav" id="nav"><div>
+  <button data-act="tab" data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c2-6 6-9 8-9s6 3 8 9"/><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="18" cy="6" r="1.6"/></svg>Parcours<span class="km" lang="km">ផ្លូវរៀន</span></button>
+  <button data-act="tab" data-tab="garden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M12 11v10M12 16c-3 0-5-2-5-4 2 0 5 1 5 4zM12 18c3 0 5-2 5-4-2 0-5 1-5 4"/><circle cx="12" cy="4" r="1.5"/><circle cx="8.5" cy="7" r="1.5"/><circle cx="15.5" cy="7" r="1.5"/></svg>Jardin<span class="km" lang="km">សួនច្បារ</span></button>
+  <button data-act="tab" data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg>Boutique<span class="km" lang="km">ហាង</span></button>
+  <button data-act="tab" data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Révision<span class="km" lang="km">រំលឹក</span></button>
+  <button data-act="tab" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Moi<span class="km" lang="km">ខ្ញុំ</span></button>
+</div></nav>
+<script>
+(()=>{
+/* ============ CONTENU (Édito A2, unités 1–4) ============
+ Types : c = QCM (ctx = petit texte à lire), g = phrase à trous (choix), o = mots à remettre dans l’ordre,
+ p = paires, l = écoute et choisis, t = réponse à écrire, x = texte à trous avec banque de mots,
+ w = texte à trous à écrire, d = dictée, e = trouve l’erreur, s = classement */
+const Q=(q,a,o,x)=>({t:'c',q,a,o,x}), G=(q,a,o,x)=>({t:'g',q,a,o,x}), O=(a,x)=>({t:'o',a,x}),
+P=(p,q)=>({t:'p',p,q:q||'Associe les paires'}), L=(a,o,x)=>({t:'l',a,o:o.filter(v=>v!==a),x}), T=(q,a,x,s)=>({t:'t',q,a:[].concat(a),x,s}),
+X=(txt,extra,x)=>({t:'x',txt,extra:extra||[],x}), W=(txt,x)=>({t:'w',txt,x}), D=(a,x)=>({t:'d',a,x}),
+E=(txt,fix,x)=>({t:'e',txt,fix,x}), SR=(cats,items,q)=>({t:'s',cats,items,q:q||'Classe les mots'}),
+RD=(ctx,q,a,o,x)=>({t:'c',ctx,q,a,o,x});
+
+const UNITS=[
+{t:'Nouvelles vies',s:'Unité 1',fl:'tulipe',col:'#d9406f',open:'2026-10-13',L:[
+ {t:'Parcours de vie',k:'Vocabulaire',r:`<h2>Parcours de vie</h2><p>Touche un mot pour l’écouter.</p><ul><li><b>naître</b> → <b>grandir</b> → <b>faire ses études</b> → <b>obtenir un diplôme</b></li><li><b>faire connaissance</b>, <b>tomber amoureux / amoureuse</b>, <b>avoir un coup de foudre</b></li><li><b>se marier</b> ≠ <b>se séparer</b> · <b>être célibataire</b> ≠ <b>être en couple</b></li><li><b>déménager</b>, <b>s’installer</b>, <b>faire un stage</b>, <b>chercher du travail</b></li><li>Artistes : <b>l’acteur, l’actrice</b>, <b>le chanteur, la chanteuse</b>, <b>l’écrivain</b>, <b>le scénariste</b>, <b>l’interprète</b></li></ul>`,I:[
+  P([['naître','venir au monde'],['grandir','devenir grand'],['déménager','changer de logement'],['s’installer','commencer à vivre dans un lieu'],['se marier','devenir mari et femme']]),
+  P([['célibataire','pas en couple'],['un coup de foudre','amour immédiat'],['faire connaissance','se rencontrer la 1re fois'],['obtenir un diplôme','réussir ses études'],['faire un stage','travailler pour apprendre']]),
+  P([['acteur','actrice'],['chanteur','chanteuse'],['compositeur','compositrice'],['musicien','musicienne'],['écrivain','écrivaine']],'Masculin → féminin'),
+  Q('Une personne célibataire…','ne vit pas en couple',['vit en couple','a trois enfants']),
+  Q('Amour immédiat, à la première rencontre :','un coup de foudre',['un coup de soleil','un coup de main']),
+  G('Ils sont tombés ___ en 2019.','amoureux',['amoureuse','amour'],'Ils = masculin pluriel → amoureux.'),
+  G('Ma sœur et son ___ ont eu un enfant.','mari',['femme','célibataire']),
+  G('Après ses études, Dara ___ du travail.','cherche',['obtient','grandit']),
+  G('Elle a fait un ___ de trois mois dans une entreprise.','stage',['diplôme','couple']),
+  G('Je vais ___ dans un nouvel appartement.','m’installer',['me marier','grandir']),
+  Q('Qui écrit des livres ?','un écrivain',['un interprète','un acteur']),
+  Q('Qui écrit l’histoire d’un film ?','une scénariste',['une chanteuse','une actrice']),
+  Q('Un(e) interprète…','chante une chanson ou joue un rôle',['écrit des scénarios','vend des fleurs']),
+  O('Je suis née à Phnom Penh.'),O('J’ai grandi près de la mer.'),O('Ils ont fait connaissance en 2008.'),
+  L('Je vais chercher du travail.',['Je vais chercher du travail.','Je vais finir mes études.','Je vais faire un stage.']),
+  L('Ils se sont mariés deux ans après.',['Ils se sont mariés deux ans après.','Ils se sont séparés deux ans après.','Ils se sont rencontrés deux ans après.']),
+  T('Le contraire de « se marier » : se ___','séparer',null,'se séparer'),
+  X('Sophea et Dara {ont fait connaissance} à l’université. Ça a été un vrai {coup de foudre} ! Deux ans plus tard, ils {se sont mariés}. Aujourd’hui, ils vivent {en couple} avec leurs deux enfants.',['un stage','célibataires']),
+  X('Après le lycée, Lina {a fait ses études} à Lyon. Ensuite, elle {a fait un stage} de six mois dans une entreprise et elle {a obtenu} son diplôme. Maintenant, elle {cherche} du travail.',['a grandi','s’est mariée']),
+  W('Le contraire de « se marier », c’est se {séparer}. Une personne qui n’est pas en couple est {célibataire}. Quand on change de logement, on {déménage}.'),
+  W('Masculin → féminin : un acteur → une {actrice} ; un chanteur → une {chanteuse} ; un musicien → une {musicienne}.'),
+  D('Elle a obtenu son diplôme.'),D('Ils se sont rencontrés à Paris.'),
+  SR(['La vie personnelle','Les études et le travail'],[['se marier',0],['tomber amoureux',0],['avoir un enfant',0],['faire un stage',1],['chercher du travail',1],['obtenir un diplôme',1]]),
+  E('Ils sont tombés *amoureuse* en 2019.','amoureux','Ils → masculin pluriel : amoureux.'),
+  RD('Gaël Faye est né au Burundi. Son père est français et sa mère est rwandaise. En 1995, il est parti vivre en France. Il est chanteur, mais il a aussi écrit un roman, Petit Pays.','Où est né Gaël Faye ?','au Burundi',['au Rwanda','en France']),
+  RD('Gaël Faye est né au Burundi. Son père est français et sa mère est rwandaise. En 1995, il est parti vivre en France. Il est chanteur, mais il a aussi écrit un roman, Petit Pays.','Gaël Faye est…','chanteur et écrivain',['acteur et scénariste','musicien et peintre']),
+  RD('Giulia est italienne. Elle a grandi près de Rome. Elle a fait un séjour Erasmus à Bordeaux et elle est tombée amoureuse de la France. Après ses études, elle s’est installée à Lyon.','Où habite Giulia maintenant ?','à Lyon',['à Rome','à Bordeaux'])]},
+ {t:'Le passé composé',k:'Grammaire',r:`<h2>Le passé composé</h2><p>Pour une <b>action terminée</b> dans le passé : <b>avoir</b> ou <b>être</b> au présent + participe passé.</p><p><b>Avoir</b> : la majorité des verbes, pas d’accord. <i>Elle a acheté des roses.</i></p><p><b>Être</b> : 17 verbes de mouvement (aller, venir, partir, arriver, naître, tomber, rester, sortir, devenir, rentrer…) + tous les verbes pronominaux. On accorde avec le sujet : <i>Elle est allée. Ils se sont mariés.</i></p><div class="tbl"><span>-er → é</span><span>jouer → joué</span><span>-ir → i</span><span>choisir → choisi</span><span>-re / -oir → u</span><span>lire → lu, vouloir → voulu</span></div><p>Irréguliers : avoir → <b>eu</b>, être → <b>été</b>, faire → <b>fait</b>, prendre → <b>pris</b>, voir → <b>vu</b>, naître → <b>né</b>, mettre → <b>mis</b>, écrire → <b>écrit</b>, vivre → <b>vécu</b></p><p>Phonétique : <b>vu</b> [y] ≠ <b>vous</b> [u].</p>`,I:[
+  P([['avoir','eu'],['être','été'],['faire','fait'],['prendre','pris'],['voir','vu']],'Infinitif → participe passé'),
+  P([['naître','né'],['venir','venu'],['mettre','mis'],['écrire','écrit'],['lire','lu']],'Infinitif → participe passé'),
+  P([['vouloir','voulu'],['pouvoir','pu'],['boire','bu'],['ouvrir','ouvert'],['vivre','vécu']],'Infinitif → participe passé'),
+  G('Hier, Kunthea ___ allée au marché.','est',['a','été'],'aller → auxiliaire être.'),
+  G('Nous ___ acheté des mangues.','avons',['sommes','avez']),
+  G('Elle est ___ au Cambodge.','née',['né','naît'],'Avec être, on accorde : elle est née.'),
+  G('Ils se sont ___ en 2010.','mariés',['marié','mariées'],'Verbe pronominal → être + accord (masculin pluriel).'),
+  G('Elles sont ___ du cinéma à 22 h.','sorties',['sorti','sortis'],'Elles = féminin pluriel → sorties.'),
+  G('Mon mari ___ pris un tuk-tuk.','a',['est','ai'],'prendre → avoir.'),
+  G('Tu ___ venue avec ta fille ?','es',['as','est']),
+  G('Nous avons ___ un bouquet de roses.','choisi',['choisit','choisir']),
+  G('J’ai ___ un macaron délicieux !','goûté',['goûter','goûtée'],'Avec avoir, pas d’accord avec le sujet.'),
+  Q('Quel verbe se conjugue avec ÊTRE ?','tomber',['manger','acheter']),
+  Q('Quel verbe se conjugue avec AVOIR ?','faire',['rester','arriver']),
+  O('Elle est tombée amoureuse de la France.'),O('Nous avons fait du shopping au marché.'),O('Je me suis installée à Phnom Penh.'),
+  T('« Je (faire) mes études à Phnom Penh. » → J’___ mes études à Phnom Penh.','ai fait',null,'J’ai fait mes études à Phnom Penh.'),
+  T('« Elle (partir) en France. » → Elle ___ en France.','est partie','Partir → être, accord féminin.','Elle est partie en France.'),
+  X('Gaël Faye {est né} au Burundi en 1982. Il {a grandi} à Bujumbura, puis il {est arrivé} en France à 13 ans. Il {a fait} ses études à Paris et il {est devenu} chanteur et écrivain.',['a né','a devenu','est grandi']),
+  X('Hier, Kunthea {est allée} au marché. Elle {a acheté} des fleurs et des mangues. Ensuite, elle {a pris} un tuk-tuk et elle {est rentrée} à la maison.',['a allé','a rentré']),
+  W('Blanche est humoriste. Elle (naître) {est née} en 1977 et elle (grandir) {a grandi} près de Paris. Elle (devenir) {est devenue} célèbre grâce à la télévision.'),
+  W('Ma sœur (avoir) {a eu} 18 ans hier. Nous (faire) {avons fait} une grande fête. Tu (lire) {as lu} le roman de Gaël Faye ?'),
+  D('Elle est partie en France.'),D('Nous avons fait une grande fête.'),
+  E('Elle *a* allée au marché.','est','aller se conjugue avec être.'),
+  E('Ils se sont *marié* l’année dernière.','mariés','Accord avec le sujet : ils → mariés.'),
+  E('J’ai *prendu* un taxi.','pris','prendre → pris.'),
+  E('Nous *sommes* acheté des roses.','avons','acheter se conjugue avec avoir.'),
+  SR(['avec AVOIR','avec ÊTRE'],[['manger',0],['acheter',0],['faire',0],['prendre',0],['aller',1],['naître',1],['se marier',1],['venir',1]]),
+  L('Tu as vu.',['Tu as vu.','Tu as bu.','Tu as su.'],'Écoute la consonne : vu, bu, su.'),
+  L('C’est tout.',['C’est tout.','C’est doux.','C’est fou.']),
+  Q('Dans « tu cours », on entend…','[y] puis [u]',['[u] puis [y]','deux fois [u]'])]},
+ {t:'Les loisirs',k:'Vocabulaire',r:`<h2>Les loisirs</h2><ul><li>Lieux : <b>le musée</b>, <b>le théâtre</b>, <b>le cirque</b>, <b>le château</b>, <b>le cinéma</b></li><li>Sortir : <b>faire une balade</b>, <b>visiter une exposition</b>, <b>voir une pièce de théâtre</b>, <b>aller à un concert</b></li><li>Plein air : <b>la randonnée</b>, <b>l’escalade</b>, <b>le vélo</b>, <b>le canoë</b>, <b>le jardinage</b></li><li>Intérieur : <b>le bricolage</b>, <b>les jeux de société</b>, <b>la peinture</b>, <b>les jeux vidéo</b></li></ul><p><b>faire du</b> vélo, <b>faire de la</b> peinture, <b>faire de l’</b>escalade · <b>jouer au</b> foot, <b>jouer aux</b> jeux vidéo</p>`,I:[
+  Q('Où voit-on des acrobates et des clowns ?','au cirque',['au musée','au château']),
+  G('Je suis allée au théâtre voir une ___ très drôle.','pièce',['exposition','balade']),
+  G('Cet après-midi, nous avons fait une ___ au parc.','balade',['pièce','compétition']),
+  G('Au musée, il y a une ___ de tableaux.','exposition',['randonnée','escalade']),
+  Q('Trouve l’intrus : la via ferrata – le vélo – le canoë – le château','le château',['le vélo','le canoë']),
+  Q('Trouve l’intrus : le cinéma – le musée – le jardinage – le cirque','le jardinage',['le musée','le cirque']),
+  Q('Trouve l’intrus : une exposition – une randonnée – une pièce de théâtre – un concert','une randonnée',['un concert','une exposition']),
+  Q('Une activité à l’intérieur :','le bricolage',['l’escalade','l’accrobranche']),
+  Q('Une activité en plein air :','la randonnée',['les jeux de société','la peinture']),
+  G('Elle aime ___ : elle a beaucoup de fleurs sur son balcon.','jardiner',['bricoler','peindre']),
+  G('Le week-end, on joue ___ jeux de société.','aux',['des','au']),
+  G('Mon fils fait ___ vélo.','du',['de la','au']),
+  G('Tu fais ___ escalade ?','de l’',['du','de la']),
+  P([['une balade','une promenade'],['le foot','le football'],['le ciné','le cinéma'],['un ado','un adolescent'],['la télé','la télévision']],'Mot familier → mot complet'),
+  O('Nous avons visité une exposition de fleurs.'),O('Ma passion, c’est le jardinage.'),
+  L('On va voir un spectacle ce soir ?',['On va voir un spectacle ce soir ?','On va voir un film ce soir ?','On va voir un concert ce soir ?']),
+  L('Je fais de l’escalade.',['Je fais de l’escalade.','Je fais de la salade.','Je fais du canoë.']),
+  T('Une femme qui n’est pas professionnelle est ___ .',['amatrice','amateur'],'amateur → amatrice (on dit aussi « amateur »).','Elle est amatrice.'),
+  X('Le week-end, Christophe et sa famille font {du} vélo au bord du fleuve. Le dimanche, ils jouent {aux} jeux de société. Sa fille adore {l’escalade} et son fils fait {du canoë}.',['de la','au']),
+  X('Pendant les Journées du patrimoine, on peut {visiter} des monuments gratuitement. Au musée, on peut voir une {exposition} de peinture. Au cirque, on découvre les coulisses du {spectacle}.',['jardinage','balade']),
+  W('Je fais {du} vélo, {de la} peinture et {de l’}escalade. Je joue {au} foot et {aux} jeux vidéo.'),
+  D('Nous avons fait une balade au parc.'),D('Ma passion, c’est la peinture.'),
+  SR(['En plein air','À l’intérieur'],[['la randonnée',0],['le canoë',0],['l’escalade',0],['le jardinage',0],['le bricolage',1],['les jeux de société',1],['la peinture',1],['les jeux vidéo',1]]),
+  E('Elle fait *de* vélo le dimanche.','du','de + le = du : faire du vélo.'),
+  E('Le soir, nous jouons *au* jeux vidéo.','aux','jeux = pluriel → aux.'),
+  RD('En famille, le stand-up paddle est très populaire : on reste debout sur une planche et on pagaie. Vous n’aimez pas l’eau ? Prenez le vélo ! C’est bon pour la santé et on voit de beaux paysages.','Si on n’aime pas l’eau, le texte conseille…','le vélo',['le canoë','le paddle'])]},
+ {t:'La négation',k:'Grammaire',r:`<h2>La phrase négative</h2><div class="tbl"><span>quelque chose</span><span>≠ ne… <b>rien</b></span><span>quelqu’un</span><span>≠ ne… <b>personne</b></span><span>toujours, souvent, déjà</span><span>≠ ne… <b>jamais</b></span><span>encore</span><span>≠ ne… <b>plus</b></span></div><p>Au passé composé : <i>Je <b>n’ai rien</b> acheté. Je <b>ne suis jamais</b> allée au cirque.</i></p><p>Attention : <b>personne</b> se place après le participe : <i>Je n’ai vu <b>personne</b>.</i> Sujet : <i><b>Personne n’</b>est venu.</i></p><p>Après la négation : un, une, du, de la, des → <b>de / d’</b> : <i>Je ne fais jamais <b>de</b> sport.</i></p>`,I:[
+  P([['quelque chose','ne… rien'],['quelqu’un','ne… personne'],['toujours','ne… jamais'],['encore','ne… plus']],'Associe les contraires'),
+  G('Il y a quelqu’un ? — Non, il n’y a ___ .','personne',['rien','jamais']),
+  G('Tu manges encore des chips ? — Non, je n’en mange ___ .','plus',['rien','personne']),
+  G('Elle va toujours au marché le dimanche ? — Non, elle n’y va ___ .','jamais',['personne','rien']),
+  G('Tu as acheté quelque chose ? — Non, je n’ai ___ acheté.','rien',['personne','plus']),
+  G('Au musée, je n’ai vu ___ .','personne',['plus','jamais']),
+  G('___ n’est venu à la fête.','Personne',['Rien','Jamais']),
+  G('Je ne fais jamais ___ sport.','de',['du','le']),
+  Q('Quelle phrase est correcte ?','Je ne suis jamais allée au cirque.',['Je ne suis allée jamais au cirque.','Je suis ne jamais allée au cirque.']),
+  Q('Quelle phrase est correcte ?','Nous n’avons vu personne.',['Nous n’avons personne vu.','Nous ne personne avons vu.']),
+  Q('Quelle phrase est correcte ?','Je n’ai rien acheté.',['Je n’ai acheté rien.','Je rien n’ai acheté.']),
+  O('Mes enfants ne jouent plus au foot.'),O('Nous n’avons rien fait ce week-end.'),O('Il n’y a personne dans le musée.'),O('Je ne suis jamais allée au cirque.'),
+  T('« Elle porte toujours du vernis rouge. » → Elle ne porte ___ de vernis rouge.','jamais',null,'Elle ne porte jamais de vernis rouge.'),
+  T('« J’ai encore de l’argent. » → Je n’ai ___ d’argent !','plus',null,'Je n’ai plus d’argent !'),
+  X('— Tu fais quelque chose ce soir ? — Non, je ne fais {rien}. — Tu vois encore Sophea ? — Non, je ne la vois {plus}. — Tu es déjà allée à Paris ? — Non, je ne suis {jamais} allée à Paris. — Il y a quelqu’un au salon ? — Non, il n’y a {personne}.'),
+  W('Je fais du sport. → Je ne fais jamais {de} sport. Il a de l’argent. → Il n’a plus {d’}argent. Elle a un vélo. → Elle n’a pas {de} vélo.'),
+  D('Il n’y a personne ici.'),D('Je ne mange plus de viande.'),
+  SR(['ne… rien','ne… personne','ne… jamais'],[['quelque chose',0],['tout',0],['quelqu’un',1],['tout le monde',1],['toujours',2],['souvent',2],['déjà',2]],'Quelle négation pour le contraire ?'),
+  E('Il ne mange plus *du* chocolat.','de','Après la négation : du → de.'),
+  E('Je ne bois jamais *du* café.','de','Après la négation : du → de.'),
+  RD('Avant, Marc faisait beaucoup de choses. Aujourd’hui, il ne fait plus de sport, il ne voit personne et il ne sort jamais le soir.','Aujourd’hui, Marc…','reste souvent seul',['fait beaucoup de sport','sort tous les soirs'])]},
+ {t:'Temps, goûts et projets',k:'Grammaire · Communication',r:`<h2>Il y a, pendant, depuis</h2><ul><li><b>il y a</b> + durée = un moment dans le passé : <i>Je suis arrivée il y a 8 ans.</i></li><li><b>pendant</b> = la durée d’une action : <i>J’ai dansé pendant 2 heures.</i></li><li><b>depuis</b> = le début d’une situation qui continue : <i>J’apprends le français depuis octobre.</i></li></ul><p>Goûts : <b>J’adore !</b> · <b>J’aime bien</b> · <b>Je ne suis pas fan de…</b> · <b>C’est pas du tout mon truc.</b></p><p>Intention : <b>Je compte…</b> · <b>J’ai l’intention de…</b> · <b>Je pense…</b> · <b>C’est décidé !</b></p>`,I:[
+  G('J’ai fait ma première compétition ___ onze ans.','il y a',['depuis','pendant']),
+  G('J’apprends le français ___ octobre.','depuis',['il y a','pendant']),
+  G('Hier, nous avons fait du canoë ___ quatre heures.','pendant',['depuis','il y a']),
+  G('Elle habite à Phnom Penh ___ huit ans.','depuis',['pendant','il y a'],'La situation continue aujourd’hui → depuis.'),
+  G('Ils se sont rencontrés ___ dix ans.','il y a',['depuis','pendant']),
+  G('___ les vacances, j’ai mangé beaucoup de crêpes !','Pendant',['Depuis','Il y a']),
+  Q('« Depuis » indique…','le début d’une situation qui continue',['une durée terminée','un moment dans le futur']),
+  Q('Pour dire que tu aimes beaucoup :','J’adore !',['C’est pas du tout mon truc.','Je n’aime pas trop.']),
+  Q('« C’est pas du tout mon truc » veut dire :','Je n’aime pas du tout.',['J’adore.','C’est mon objet.']),
+  Q('Pour exprimer une intention :','J’ai l’intention de rester en France.',['J’ai rester en France.','Je suis l’intention de rester.']),
+  G('Je ___ chercher du travail.','compte',['compter','comptes']),
+  G('Ma passion, ___ les fleurs !','c’est',['il est','elle est']),
+  G('Je ne suis pas ___ de jazz.','fan',['passion','truc']),
+  O('J’ai l’intention d’ouvrir une boutique de fleurs.'),O('Je pense partir en France en été.'),
+  L('Je n’aime pas trop les sports aquatiques.',['Je n’aime pas trop les sports aquatiques.','J’aime beaucoup les sports aquatiques.','Je n’aime pas trop les jeux vidéo.']),
+  X('Je suis arrivée à Phnom Penh {il y a} huit ans. J’apprends le français {depuis} octobre. Hier, j’ai étudié {pendant} deux heures !'),
+  X('Mélina adore la musique : elle est {fan} de jazz. Mais le sport, ce n’est pas du tout son {truc}. Elle a {l’intention} de partir en France et elle {compte} chercher du travail là-bas.',['passion']),
+  W('Elle travaille ici {depuis} 2023. Il est parti {il y a} trois jours. Nous avons dansé {pendant} une heure.'),
+  D('J’apprends le français depuis octobre.'),D('J’ai l’intention de rester ici.'),
+  SR(['J’aime','Je n’aime pas'],[['J’adore !',0],['Je suis fan de…',0],['Ma passion, c’est…',0],['Ce n’est pas mon truc.',1],['Je n’aime pas trop…',1],['Je ne suis pas fan de…',1]]),
+  E('J’habite à Kampot *pendant* cinq ans, et j’y habite encore.','depuis','La situation continue → depuis.'),
+  E('Je suis arrivée ici *depuis* deux ans.','il y a','Un moment dans le passé → il y a.'),
+  RD('Pascale est suisse. Elle fait du saut à la perche. Elle a fait sa première compétition il y a onze ans. En 2017, elle a gagné une médaille d’or aux Jeux de la Francophonie.','Pascale fait de la compétition depuis…','onze ans',['2001','deux semaines'])]},
+ {t:'On sort ?',k:'Communication',r:`<h2>Proposer, accepter, refuser</h2><ul><li>Proposer : <b>Ça te dit ?</b> · <b>Tu es libre samedi ?</b> · <b>On se retrouve à 19 h ?</b> · <b>Ça te va ?</b> · <b>C’est bon pour toi ?</b></li><li>Accepter : <b>Avec plaisir !</b> · <b>D’accord !</b> · <b>Ça marche !</b> · <b>Ça me va !</b></li><li>Refuser : <b>Je suis désolée.</b> · <b>Je m’excuse, mais je ne peux pas.</b> · <b>Ce n’est pas possible.</b></li><li>Infos : <b>L’entrée coûte 10 euros.</b> · <b>Il faut réserver.</b> · <b>Rendez-vous à…</b></li></ul>`,I:[
+  Q('Pour proposer une sortie :','Ça te dit d’aller au cinéma ?',['Elle te va bien, ta robe.','Je suis désolée.']),
+  Q('Pour accepter :','Avec plaisir !',['Je m’excuse, mais je ne peux pas.','Ce n’est pas possible.']),
+  Q('Pour refuser poliment :','Je suis désolée, je ne peux pas.',['Ça marche !','Ça me va !']),
+  Q('« Ça marche ! » veut dire :','D’accord !',['Je marche vite.','Ça ne fonctionne pas.']),
+  Q('« Tu es libre samedi ? » — Tu acceptes :','Oui, ça me va !',['Non, ce n’est pas possible.','Je suis désolée.']),
+  Q('Thibault : « Ça te dit un dîner au restaurant français ? »','Oh oui, avec plaisir !',['Ce n’est pas possible.','C’est pas du tout mon truc.']),
+  Q('Pour donner un prix :','L’entrée coûte 5 euros.',['L’entrée est 5 euros coûte.','L’entrée coûter 5 euros.']),
+  Q('« Il faut réserver les places » veut dire :','On doit acheter les places avant.',['Les places sont gratuites.','Il n’y a plus de places.']),
+  G('C’est bon ___ toi ?','pour',['avec','de']),
+  G('Je m’___, mais je ne peux pas.','excuse',['excuser','excusé']),
+  G('On se ___ devant le cinéma ?','retrouve',['retrouver','retrouvé']),
+  O('On se retrouve chez moi à 19 h ?'),O('Ça te dit d’aller au marché aux fleurs ?'),O('Le tarif est de 8 euros par personne.'),
+  L('On se retrouve devant le cinéma à huit heures.',['On se retrouve devant le cinéma à huit heures.','On se retrouve derrière le cinéma à huit heures.','On se retrouve devant le cinéma à neuf heures.']),
+  L('Ça me va !',['Ça me va !','Ça va !','Ça m’a vu !']),
+  X('— Salut Sarah ! Tu es {libre} samedi soir ? Ça te {dit} d’aller au festival ? — Oh oui, avec {plaisir} ! On se {retrouve} où ? — Devant l’entrée à 19 h. C’est bon {pour} toi ? — Ça {marche} !'),
+  X('Désolée, je ne {peux} pas samedi. Je m’{excuse}, ce n’est pas {possible}. On peut se voir dimanche ?',['marche']),
+  W('Pour accepter : « Avec {plaisir} ! » Pour refuser : « Je suis {désolée|désolé}, je ne peux pas. » Pour proposer : « Ça te {dit} ? »'),
+  D('Ça te dit d’aller au cinéma ?'),D('On se retrouve à huit heures ?'),
+  SR(['Proposer','Accepter','Refuser'],[['Ça te dit ?',0],['Tu es libre ?',0],['Avec plaisir !',1],['Ça marche !',1],['Ce n’est pas possible.',2],['Je suis désolée.',2]]),
+  E('Ça te *dis* d’aller au cinéma ?','dit','Ça → il : ça te dit.'),
+  RD('Julie : Salut Sarah ! Il y a un concert aux Francofolies vendredi. Ça te dit ?\nSarah : Oh oui, avec plaisir !\nJulie : Il faut réserver : 35 € la place. Rendez-vous devant la gare à 19 h ?','Combien coûte la place ?','35 euros',['19 euros','15 euros']),
+  RD('Julie : Salut Sarah ! Il y a un concert aux Francofolies vendredi. Ça te dit ?\nSarah : Oh oui, avec plaisir !\nJulie : Il faut réserver : 35 € la place. Rendez-vous devant la gare à 19 h ?','Où est le rendez-vous ?','devant la gare',['devant la salle de concert','chez Julie'])]}
+]},
+{t:'Je me souviens',s:'Unité 2',fl:'lavande',col:'#8a5cc4',open:'2026-10-13',L:[
+ {t:'La mémoire et les sens',k:'Vocabulaire',r:`<h2>Le souvenir</h2><ul><li><b>se souvenir de</b> = <b>se rappeler</b> (sans « de ») ≠ <b>oublier</b></li><li><b>raconter un souvenir</b>, <b>replonger dans son enfance</b>, <b>l’album photos</b></li><li>Les sens : <b>la vue</b> (voir), <b>l’odorat</b> (sentir), <b>le goût</b> (goûter), <b>le toucher</b>, <b>l’ouïe</b> (entendre)</li><li><b>l’odeur</b>, <b>le parfum</b>, <b>la saveur</b>, <b>sentir bon</b> ≠ <b>sentir mauvais</b></li><li>Un souvenir <b>inoubliable</b>, <b>heureux</b>, <b>joyeux</b>, <b>triste</b>, <b>mauvais</b>…</li></ul>`,I:[
+  P([['la vue','voir'],['l’odorat','sentir'],['le goût','goûter'],['le toucher','tenir la main'],['l’ouïe','entendre un bruit']],'Le sens → l’action'),
+  Q('Synonyme de « se souvenir de » :','se rappeler',['oublier','raconter']),
+  Q('Le contraire de « se souvenir » :','oublier',['se rappeler','replonger']),
+  G('Je me souviens ___ confitures de ma grand-mère.','des',['les','de les'],'se souvenir DE → de + les = des.'),
+  G('Je me rappelle ___ gâteaux qu’elle préparait.','les',['des','de les'],'se rappeler + quelque chose (sans « de »).'),
+  G('Ce parfum de jasmin sent ___ !','bon',['bien','beau']),
+  Q('Un souvenir « inoubliable » :','on ne va jamais l’oublier',['on l’a déjà oublié','il est triste']),
+  Q('Trouve l’intrus : l’odeur – l’album photos – le parfum','l’album photos',['l’odeur','le parfum']),
+  Q('Une « madeleine de Proust », c’est…','une chose qui réveille un souvenir d’enfance',['un gâteau de Noël','un mauvais souvenir']),
+  G('C’est un souvenir ___ enfance.','d’',['de la','des']),
+  G('J’entends le chant des ___ dans le jardin.','oiseaux',['oiseau','fleurs']),
+  O('Je me souviens de l’odeur des fleurs.'),O('Elle adore replonger dans son enfance.'),O('Ses mots sont gravés dans ma mémoire.'),
+  L('Ça sentait bon !',['Ça sentait bon !','Ça s’entend bien !','Ça sentait mauvais !']),
+  L('l’odeur',['l’odeur','la douleur','l’auteur']),
+  T('Le contraire de « sentir bon » : sentir ___','mauvais',null,'sentir mauvais'),
+  X('Je me {souviens} de la maison de ma grand-mère. Ça {sentait} bon les confitures ! J’entends encore le {chant} des oiseaux dans le jardin. C’est un souvenir {inoubliable}.',['oublie','goût']),
+  X('Avec les yeux, on {voit}. Avec le nez, on {sent} les odeurs. Avec la bouche, on {goûte} les plats. Avec les oreilles, on {entend} les bruits.'),
+  W('Le sens de la vue, c’est {voir}. Avec l’odorat, on {sent}. Un souvenir qu’on n’oublie jamais est {inoubliable}.'),
+  D('Je me souviens de mon enfance.'),D('Ça sentait bon le café.'),
+  SR(['La vue','L’odorat','L’ouïe'],[['regarder',0],['l’album photos',0],['le parfum',1],['l’odeur',1],['sentir',1],['le bruit',2],['le chant des oiseaux',2]]),
+  E('Je me souviens *les* vacances en Corse.','des','se souvenir DE : des vacances.'),
+  RD('Lisandra raconte ses souvenirs de Corse. Le matin, elle mangeait des tartines avec les confitures de sa grand-mère. Le soir, avec son grand-père, elle regardait les étoiles dans le jardin.','Avec qui Lisandra regardait les étoiles ?','avec son grand-père',['avec sa grand-mère','avec son frère']),
+  RD('Lisandra raconte ses souvenirs de Corse. Le matin, elle mangeait des tartines avec les confitures de sa grand-mère. Le soir, avec son grand-père, elle regardait les étoiles dans le jardin.','Que mangeait-elle le matin ?','des tartines',['du riz','des fruits'])]},
+ {t:'L’imparfait',k:'Grammaire',r:`<h2>L’imparfait</h2><p>Pour <b>décrire une scène</b> ou une <b>habitude</b> dans le passé.</p><p>Radical de <b>nous</b> au présent + <b>-ais, -ais, -ait, -ions, -iez, -aient</b>.</p><div class="tbl"><span>nous <b>av</b>ons</span><span>j’avais, nous avions</span><span>nous <b>fais</b>ons</span><span>je faisais</span><span>nous <b>mange</b>ons</span><span>je mangeais</span><span>nous <b>commenç</b>ons</span><span>je commençais</span></div><p>Exception : <b>être</b> → j’<b>étais</b>, nous étions.</p><p>Habitude : <b>à cette époque</b>, <b>tous les jours</b>, <b>chaque semaine</b>, <b>souvent</b>, <b>de temps en temps</b>, <b>toujours</b>.</p>`,I:[
+  G('Quand j’___ petite, j’habitais à Battambang.','étais',['avais','été']),
+  G('Ma grand-mère nous ___ des gâteaux.','préparait',['préparais','préparaient']),
+  G('Nous ___ souvent au marché.','allions',['allons','allaient']),
+  G('Vous vous ___ beaucoup !','amusiez',['amusez','amusaient']),
+  G('Avant, je ___ des mangues tous les jours.','mangeais',['mangais','mangeait'],'-ger : on garde le e → mangeais.'),
+  G('Tu ___ avec impatience le week-end.','attendais',['attendait','attendiez']),
+  G('Les enfants ___ aux jeux vidéo.','jouaient',['jouait','jouiez']),
+  G('Elle ___ deux chats.','avait',['avais','était']),
+  G('Le soir, on ___ les étoiles.','regardait',['regardaient','regardais'],'on → même terminaison que il/elle : -ait.'),
+  Q('L’imparfait sert à…','décrire une scène ou une habitude passée',['parler d’une action ponctuelle','donner un ordre']),
+  Q('Le radical de l’imparfait vient de…','« nous » au présent',['l’infinitif','« je » au futur']),
+  Q('Pour une habitude, on peut dire :','tous les jours',['hier à 8 h','le 3 avril 2020']),
+  P([['j’','étais'],['nous','faisions'],['ils','avaient'],['vous','buviez'],['elle','commençait']],'Associe le sujet et le verbe'),
+  T('faire → nous faisons → je ___','faisais',null,'je faisais'),
+  T('avoir → j’___','avais',null,'j’avais'),
+  O('Quand j’étais petite, je jouais dans le jardin.'),O('Le matin, je mangeais des tartines.'),
+  X('Quand j’{étais} petite, j’{habitais} à Battambang. Chaque matin, ma mère {préparait} le petit-déjeuner et nous {allions} à l’école à vélo.',['été','avons habité']),
+  X('Avant, mes parents {partaient} en vacances à Kep. Nous {mangions} du crabe et les enfants {jouaient} sur la plage. Il {faisait} toujours beau !',['partons','jouait']),
+  W('(être) Il {était} une fois… (avoir) Nous {avions} un chien. (finir) Tu {finissais} tard. (manger) Je {mangeais} des mangues.'),
+  W('Gabriel voulait devenir chanteur. Il (prendre) {prenait} des cours et il (chanter) {chantait} souvent devant sa famille.'),
+  D('Quand j’étais petite, j’aimais les fleurs.'),D('Nous allions souvent à la plage.'),
+  E('Avant, je *mangais* beaucoup de riz.','mangeais','-ger → je mangeais.'),
+  E('Quand j’étais petite, je *joue* dans le jardin.','jouais','Habitude passée → imparfait.'),
+  E('Ils *avait* un grand jardin.','avaient','ils → -aient.'),
+  SR(['Une habitude','Une description'],[['Chaque été, on allait à la mer.',0],['Tous les jours, je prenais le bus.',0],['Le dimanche, nous mangions chez mamie.',0],['La maison était grande.',1],['Il faisait beau.',1],['Ma grand-mère avait les cheveux gris.',1]],'Habitude ou description ?'),
+  RD('Quand l’auteur était enfant, son grand-père venait le chercher à l’école. Ensemble, ils prenaient le bus et traversaient Paris pour voir Guignol. Le grand-père regardait toujours sa montre : ils étaient souvent en retard !','Où allaient-ils ?','voir un spectacle de Guignol',['à l’école','au musée']),
+  RD('Quand l’auteur était enfant, son grand-père venait le chercher à l’école. Ensemble, ils prenaient le bus et traversaient Paris pour voir Guignol. Le grand-père regardait toujours sa montre : ils étaient souvent en retard !','Le grand-père regardait sa montre parce qu’…','ils étaient souvent en retard',['il n’aimait pas Guignol','il avait faim'])]},
+ {t:'Paysages et météo',k:'Vocabulaire',r:`<h2>Paysages et météo</h2><ul><li>À la mer : <b>la plage</b>, <b>le sable</b>, <b>l’île</b>, <b>le port</b>, <b>la côte</b>, <b>la mouette</b>, <b>la barrière de corail</b></li><li>À la campagne : <b>le champ</b>, <b>la ferme</b>, <b>la prairie</b></li><li>À la montagne : <b>le chalet</b>, <b>le lac</b>, <b>le sommet</b></li><li>Météo : <b>la chaleur</b> ≠ <b>la fraîcheur</b>, <b>la canicule</b>, <b>l’orage</b>, <b>la pluie</b>, <b>le vent</b>, <b>un temps humide</b> ≠ <b>sec</b>, <b>le ciel gris</b></li></ul>`,I:[
+  P([['un chalet','maison en bois'],['un lac','grande étendue d’eau'],['une ferme','maison de l’agriculteur'],['un champ','terre pour cultiver'],['une prairie','herbe pour les animaux']]),
+  G('Au ___ de la montagne, la vue est magnifique !','sommet',['port','sable']),
+  G('On se promène sur le ___ : il y a de jolis bateaux.','port',['champ','chalet']),
+  G('40 degrés ! Quelle ___ !','chaleur',['fraîcheur','pluie']),
+  G('L’été, je cherche la ___ : 18 degrés, c’est parfait.','fraîcheur',['canicule','chaleur']),
+  G('Le ciel est devenu ___ et il y a eu un orage.','gris',['bleu','sec']),
+  Q('Il fait très chaud, le jour et la nuit : c’est…','la canicule',['la marée basse','un orage']),
+  Q('Le contraire d’un temps humide :','un temps sec',['un temps gris','un temps chaud']),
+  Q('À la mer, on trouve…','le sable et les mouettes',['le chalet et le sommet','le champ et la ferme']),
+  Q('« Parler de la pluie et du beau temps » =','parler de choses pas importantes',['présenter la météo','parler d’agriculture']),
+  Q('À la Réunion, quand il pleut un peu, on dit…','« il farine ! »',['« il bise ! »','« il neigeote ! »']),
+  Q('Au Cambodge, en avril, il fait…','très chaud',['très froid','frais et sec']),
+  O('Pendant la saison des pluies, il y a souvent des orages.'),O('Il fait un temps humide aujourd’hui.'),
+  L('Le ciel est gris, il va pleuvoir.',['Le ciel est gris, il va pleuvoir.','Le ciel est bleu, il va pleuvoir.','Le ciel est gris, il va neiger.']),
+  T('Une terre entourée d’eau, comme Koh Rong : une ___','île',null,'une île'),
+  X('En été, à Paris, il fait 35 degrés : c’est la {canicule} ! Les Parisiens cherchent la {fraîcheur} au bord de la mer. Sur la {plage}, il y a du {sable} fin et des {mouettes}.',['montagne','chalet']),
+  X('Au {sommet} de la montagne, il y a une vue magnifique sur le {lac}. Le soir, nous dormons dans un petit {chalet} en bois.',['port','champ']),
+  W('Le contraire de « chaleur » : la {fraîcheur}. Un temps humide ≠ un temps {sec}. Une maison en bois à la montagne : un {chalet}.'),
+  D('Il fait très chaud aujourd’hui.'),D('Le ciel est gris, il y a du vent.'),
+  SR(['À la mer','À la campagne','À la montagne'],[['la plage',0],['le port',0],['la mouette',0],['le champ',1],['la ferme',1],['la prairie',1],['le chalet',2],['le sommet',2]]),
+  E('Il fait un temps *sèche*.','sec','un temps → masculin : sec.'),
+  RD('L’île Maurice est une île touristique, mais on y trouve des endroits calmes. Après une randonnée facile de quelques heures, on arrive au sommet du Morne Brabant. De là-haut, on voit les plages et la barrière de corail.','Pour arriver au sommet, il faut…','faire une randonnée facile',['prendre un bateau','marcher pendant deux jours']),
+  RD('En France, 86 % des gens disent que la météo est leur sujet de conversation préféré au travail. C’est un sujet facile pour parler avec des personnes qu’on ne connaît pas.','Pourquoi les Français parlent souvent de la météo ?','pour entrer facilement en contact',['parce qu’il pleut toujours','pour préparer un examen'])]},
+ {t:'Les pronoms y et en',k:'Grammaire',r:`<h2>Y et en (le lieu)</h2><p><b>y</b> remplace le lieu où on est / où on va (à, au, en, dans, sur, chez…) :</p><p><i>Tu vas au marché ? — Oui, j’<b>y</b> vais.</i></p><p><b>en</b> remplace le lieu d’où on vient (de, du, des) :</p><p><i>Tu reviens de la plage ? — Oui, j’<b>en</b> reviens.</i></p><p>Place : devant le verbe (ou l’auxiliaire) : <i>Je m’<b>y</b> promène. Nous <b>en</b> sommes rentrés.</i></p>`,I:[
+  G('Tu vas au marché ? — Oui, j’___ vais.','y',['en','le']),
+  G('Tu reviens de la plage ? — Oui, j’___ reviens.','en',['y','la']),
+  G('Nous nous installons au Canada. → Nous nous ___ installons.','y',['en','lui']),
+  G('L’avion repart de Bordeaux. → L’avion ___ repart.','en',['y','le']),
+  G('Il a passé la nuit dans un camping. → Il ___ a passé la nuit.','y',['en','l’']),
+  G('Il est revenu de Siem Reap hier. → Il ___ est revenu hier.','en',['y','la']),
+  G('Le climat est agréable sur cette île ? — Oui, il ___ est très agréable.','y',['en','le']),
+  G('Tu vas chez la coiffeuse ? — Oui, j’___ vais samedi.','y',['en','lui']),
+  G('Elle sort du salon de coiffure. → Elle ___ sort.','en',['y','le']),
+  Q('« Y » remplace un lieu introduit par…','à, dans, sur, chez…',['de, du, des','avec']),
+  Q('« En » remplace un lieu introduit par…','de, du, des',['à, au, en','dans, sur']),
+  O('Je m’y promène très souvent.'),O('Nous en sommes rentrés ravis !'),O('Oui, j’y vais demain.'),
+  T('Tu es allée au Japon ? — Non, je n’___ suis jamais allée.','y',null,'Non, je n’y suis jamais allée.'),
+  X('— Tu vas souvent à la plage ? — Oui, j’{y} vais tous les week-ends. — Et tu reviens de Kep aujourd’hui ? — Oui, j’{en} reviens ce matin. — Tu es déjà allée à Koh Rong ? — Non, je n’{y} suis jamais allée.'),
+  W('Je pars à Siem Reap. → J’{y} pars. Elle sort du marché. → Elle {en} sort. Nous dînons au restaurant. → Nous {y} dînons.'),
+  D('J’y vais tous les étés.'),D('Elle en revient très contente.'),
+  SR(['y','en'],[['Je vais à Paris.',0],['Il habite au Canada.',0],['Elle est dans le jardin.',0],['Je reviens du marché.',1],['Il sort de la piscine.',1],['Nous partons de Nice.',1]],'Quel pronom pour remplacer le lieu ?'),
+  E('Tu vas au cinéma ? — Oui, *j’en* vais.','j’y','aller À un lieu → y.'),
+  E('Il revient de Londres ? — Oui, il *y* revient.','en','revenir DE → en.'),
+  RD('Devinette : on y trouve des poissons, on s’y baigne et on en sort mouillé.','Qu’est-ce que c’est ?','la mer',['la montagne','le chalet'])]},
+ {t:'La place de l’adjectif',k:'Grammaire',r:`<h2>La place de l’adjectif</h2><p>En général, l’adjectif est <b>après</b> le nom : <i>un restaurant <b>cambodgien</b></i>.</p><p>Toujours après : <b>couleur</b>, <b>nationalité</b>, <b>forme</b> : <i>une robe <b>rouge</b>, une table <b>ronde</b></i>.</p><p>Avant : des adjectifs courts → <b>beau, joli, bon, petit, grand, gros, vieux, jeune, nouveau, mauvais</b> : <i>une <b>jolie</b> robe <b>rouge</b></i>.</p><p>Au pluriel, devant l’adjectif : <b>des</b> → <b>de</b> : <i><b>de</b> jolies fleurs</i>.</p><p>Liaisons : <i>deux‿îles</i> [z], <i>un petit‿album</i> [t], <i>un grand‿appartement</i> [t].</p>`,I:[
+  Q('Quelle phrase est correcte ?','une jolie robe rouge',['une rouge jolie robe','une robe jolie rouge']),
+  Q('Quelle phrase est correcte ?','un bon restaurant français',['un français bon restaurant','un restaurant bon français']),
+  Q('Quelle phrase est correcte ?','une petite île espagnole',['une espagnole petite île','une île petite espagnole']),
+  Q('Quelle phrase est correcte ?','de gros bateaux blancs',['des blancs gros bateaux','de bateaux gros blancs']),
+  Q('Quelle phrase est correcte ?','une belle chemise colorée',['une colorée belle chemise','une chemise belle colorée']),
+  Q('Les adjectifs de couleur se placent…','après le nom',['avant le nom','avant ou après, c’est pareil']),
+  G('J’ai vu de ___ affiches touristiques.','jolies',['joli','jolis']),
+  Q('Un souvenir « joyeux » est un souvenir…','heureux',['triste','difficile']),
+  Q('Trouve l’intrus : un souvenir inoubliable – heureux – mauvais','mauvais',['heureux','inoubliable']),
+  Q('Dans « un petit album », la liaison fait le son…','[t]',['[z]','[n]']),
+  Q('Dans « deux îles », la liaison fait le son…','[z]',['[t]','[n]']),
+  O('Elle porte une belle robe rouge.'),O('Nous avons mangé dans un bon restaurant cambodgien.'),O('J’ai acheté de jolies fleurs blanches.'),O('Les touristes ont goûté d’excellentes épices.'),
+  X('Pendant les vacances, nous avons dormi dans un {petit} hôtel {charmant}. J’ai acheté une {jolie} robe {bleue} et de {bonnes} épices {marocaines}.'),
+  W('(beau) une {belle} plage ; (grand) de {grandes} maisons ; (blanc) des bateaux {blancs} ; (bon) un {bon} restaurant.'),
+  D('Elle porte une jolie robe rouge.'),D('Nous avons vu de petites îles.'),
+  SR(['Avant le nom','Après le nom'],[['joli',0],['petit',0],['bon',0],['grand',0],['rouge',1],['cambodgien',1],['rond',1],['délicieux',1]],'Où se place l’adjectif ?'),
+  E('Nous avons vu *des* jolies affiches.','de','des + adjectif pluriel avant le nom → de.'),
+  E('J’ai acheté une robe *vert*.','verte','robe → féminin : verte.'),
+  RD('Plus d’un Français sur deux ramène des souvenirs de vacances : un petit objet (mug, magnet), un vêtement typique ou une spécialité à manger. Une famille dépense en moyenne 25 à 30 euros.','Combien de Français ramènent des souvenirs ?','plus de la moitié',['un sur dix','presque personne'])]},
+ {t:'Souvenirs de vacances',k:'Communication',r:`<h2>Aimer… ou pas !</h2><p>Du plus fort au plus faible :</p><ul><li><b>J’adore !</b> · <b>J’aime bien.</b> · <b>Ça me plaît bien.</b></li><li><b>Ça ne me plaît pas.</b> · <b>Je n’aime pas beaucoup.</b> · <b>Je n’aime pas du tout !</b> · <b>J’ai horreur de ça !</b></li></ul><p>Interroger sur un souvenir : <b>Tu te souviens de… ?</b> · <b>Tu te rappelles… ?</b> · <b>Quels souvenirs tu gardes de… ?</b> · <b>Tu es contente de ton expérience ?</b></p>`,I:[
+  Q('Le plus fort pour « ne pas aimer » :','J’ai horreur de ça !',['Je n’aime pas beaucoup.','Ça ne me plaît pas.']),
+  Q('Le plus fort pour « aimer » :','J’adore !',['J’aime bien.','Ça me plaît bien.']),
+  G('Ça me ___ bien de revoir ces photos !','plaît',['plais','plaire']),
+  G('Tu te souviens ___ ce voyage à Kep ?','de',['à','le']),
+  G('Tu te rappelles ___ nom du restaurant ?','le',['du','de le']),
+  Q('Pour interroger sur un souvenir :','Tu te souviens de notre voyage en France ?',['Tu oublies notre voyage en France ?','Tu racontes notre voyage en France ?']),
+  Q('Ce que les Français ramènent le plus de vacances (53 %) :','un petit objet : mug, porte-clés, magnet',['un vêtement typique','une spécialité gastronomique']),
+  Q('Pour les souvenirs, une famille française dépense en moyenne…','25 à 30 euros',['250 à 300 euros','2 à 3 euros']),
+  Q('Une marinière, c’est…','un vêtement typique breton',['un plat corse','une épice']),
+  Q('Le sirop d’érable vient de…','Montréal',['Marrakech','Fort-de-France']),
+  O('J’ai horreur de la pluie !'),O('Ça ne me plaît pas du tout.'),O('Tu te souviens de ce voyage ?'),
+  L('Tu te rappelles ce restaurant ?',['Tu te rappelles ce restaurant ?','Tu te rappelles cette plage ?','Tu te rappelles ce voyage ?']),
+  X('— Tu te {souviens} de nos vacances à Kep ? — Oh oui ! J’{adore} ces photos. — Moi, je n’aime pas {du} tout cette photo de moi ! — Pourquoi ? Elle me {plaît} beaucoup !',['rappelles']),
+  W('« Ça me {plaît} bien. » « J’ai {horreur} de ça ! » « Tu te {souviens} de ce voyage ? »'),
+  D('J’ai horreur de la pluie.'),D('Tu te souviens de cette photo ?'),
+  SR(['Positif','Négatif'],[['J’adore !',0],['Ça me plaît bien.',0],['J’aime bien.',0],['Ça ne me plaît pas.',1],['J’ai horreur de ça !',1],['Je n’aime pas du tout.',1]]),
+  E('Ça me *plais* beaucoup !','plaît','Ça → 3e personne : ça me plaît.'),
+  RD('Charlotte a fait du camping dans les Alpes : elle garde un très bon souvenir de ses vacances et elle veut recommencer. Achille a fait une croisière : il n’est pas content, il y avait trop de monde.','Qui veut recommencer ?','Charlotte',['Achille','les deux']),
+  RD('Les affiches rétro sont à la mode : elles rappellent des lieux qu’on a aimés et des moments spéciaux. À Carcassonne, on vend beaucoup d’affiches de la cité médiévale.','Pourquoi achète-t-on des affiches rétro ?','pour se souvenir de lieux aimés',['parce qu’elles sont gratuites','pour décorer une voiture'])]}
+]},
+{t:'Comme à la maison',s:'Unité 3',fl:'tournesol',col:'#d98a12',open:'2027-01-11',L:[
+ {t:'Le logement',k:'Vocabulaire',r:`<h2>Le logement</h2><ul><li><b>l’appartement</b>, <b>le studio</b>, <b>l’immeuble</b>, <b>la maison</b>, <b>un T2</b> (2 pièces), <b>le foyer</b>, <b>la résidence universitaire</b></li><li><b>la cuisine</b>, <b>le salon</b> = <b>le séjour</b>, <b>la chambre</b>, <b>la salle de bain</b>, <b>le couloir</b>, <b>la buanderie</b>, <b>le balcon</b></li><li><b>l’ascenseur</b>, <b>l’étage</b>, <b>le rez-de-chaussée</b>, <b>la cave</b>, <b>le grenier</b></li><li>L’argent : <b>le loyer</b>, <b>les charges</b>, <b>l’assurance</b>, <b>l’électricité</b></li><li><b>le/la locataire</b>, <b>le/la propriétaire</b>, <b>la colocation</b></li><li>Louer : <b>Je suis intéressée par votre annonce.</b> · <b>Quel est le montant du loyer ?</b> · <b>Ça inclut les charges ?</b></li></ul><p>Phonétique : <b>loyer</b> [j], <b>huit</b> [ɥ], <b>toit</b> [w].</p>`,I:[
+  P([['le salon','le séjour'],['la salle de bain','la salle d’eau'],['le canapé','le sofa'],['le frigo','le réfrigérateur'],['la télé','le téléviseur']],'Associe les synonymes'),
+  P([['ancien','neuf'],['calme','bruyant'],['clair','sombre'],['le grenier','la cave']],'Associe les contraires'),
+  Q('L’argent qu’on paie chaque mois pour louer :','le loyer',['les charges','la superficie']),
+  Q('L’eau, le chauffage… payés en plus du loyer :','les charges',['l’assurance','le ménage']),
+  G('Un ___ sépare les deux chambres.','couloir',['balcon','grenier']),
+  G('On fait la lessive dans la ___ .','buanderie',['véranda','cave']),
+  G('J’habite au 7e étage sans ___. Je suis sportive !','ascenseur',['grenier','garage']),
+  G('La ___ de l’appartement est de 45 m².','superficie',['loyer','charge']),
+  Q('La personne qui loue un logement :','le/la locataire',['le/la propriétaire','le/la colocataire']),
+  Q('La personne à qui appartient le logement :','le/la propriétaire',['le/la locataire','le voisin']),
+  Q('Vivre avec des amis dans un appartement, c’est…','la colocation',['la location seule','le rez-de-chaussée']),
+  Q('Un T2, c’est…','un logement de 2 pièces principales',['un logement au 2e étage','deux appartements']),
+  Q('Dans « huit », on entend le même son que dans…','« cuisine »',['« trois »','« fille »']),
+  O('Le loyer est de 600 euros par mois.'),O('L’appartement est clair et bien équipé.'),
+  L('Les charges sont comprises.',['Les charges sont comprises.','Les charges ne sont pas comprises.','Les chambres sont comprises.']),
+  L('lui',['lui','Louis','loi']),
+  X('Studio de 33 m² à louer dans un quartier {calme}. Au 4e {étage} sans {ascenseur}, très clair. {Loyer} : 580 € par mois, charges comprises.',['cave','balcon']),
+  X('Notre maison a trois étages. Au {rez-de-chaussée}, il y a la cuisine et le salon. Les chambres sont au premier étage. On garde le vin à la {cave} et on fait la lessive dans la {buanderie}.',['véranda','couloir']),
+  W('La personne qui loue : le {locataire}. La personne qui possède le logement : le {propriétaire}. Vivre avec des amis : la {colocation}.'),
+  D('Le loyer est de six cents euros.'),D('Je suis intéressée par votre annonce.'),
+  SR(['Les pièces','L’immeuble','L’argent'],[['la cuisine',0],['la chambre',0],['le salon',0],['l’ascenseur',1],['l’étage',1],['le rez-de-chaussée',1],['le loyer',2],['les charges',2],['l’assurance',2]]),
+  E('Kunthea : « Je suis *intéressé* par votre annonce. »','intéressée','Une femme parle → intéressée.'),
+  RD('Magnifique T2 rénové dans un bel immeuble ancien du centre-ville : une chambre, un séjour, une petite cuisine équipée, une salle de bain et un balcon. Loyer : 895 € par mois.','Combien de chambres a ce T2 ?','une',['deux','trois']),
+  RD('Magnifique T2 rénové dans un bel immeuble ancien du centre-ville : une chambre, un séjour, une petite cuisine équipée, une salle de bain et un balcon. Loyer : 895 € par mois.','Ce logement a…','un balcon',['un jardin','un garage']),
+  RD('Avec la cohabitation intergénérationnelle, une personne âgée propose une chambre gratuite ou pas chère à un étudiant. En échange, l’étudiant rend des petits services : il s’occupe du courrier ou des plantes.','L’étudiant paie…','peu ou rien',['un loyer très cher','les charges de l’immeuble'])]},
+ {t:'Qui, que, où',k:'Grammaire',r:`<h2>Les pronoms relatifs</h2><ul><li><b>qui</b> = sujet du verbe : <i>J’ai une amie <b>qui</b> fait de jolis bouquets.</i></li><li><b>que</b> (<b>qu’</b>) = complément d’objet : <i>C’est la fleur <b>que</b> je préfère.</i></li><li><b>où</b> = un lieu : <i>Le marché <b>où</b> j’achète mes fleurs.</i></li></ul>`,I:[
+  G('Nous avons trouvé un appartement ___ est très cosy.','qui',['que','où']),
+  G('C’est un appartement ___ nous aimons beaucoup.','que',['qui','où']),
+  G('Vivien vit dans un quartier ___ il y a beaucoup de cafés.','où',['qui','que']),
+  G('Mes voisins sont des personnes ___ je connais bien.','que',['qui','où']),
+  G('Le salon est la pièce ___ ils regardent la télé.','où',['que','qui']),
+  G('C’est la fleur ___ je préfère.','que',['qui','où']),
+  G('J’ai une amie ___ fait de jolis bouquets.','qui',['que','où']),
+  G('Le marché ___ j’achète mes fleurs est près d’ici.','où',['que','qui']),
+  G('C’est le gâteau ___ Thibault a acheté.','que',['qui','où']),
+  G('Voici la fleuriste ___ vend des orchidées.','qui',['que','où']),
+  Q('« Qui » remplace…','le sujet du verbe',['le complément d’objet','un lieu']),
+  Q('Devant une voyelle, « que » devient…','qu’',['qui','q’']),
+  O('C’est la robe que j’ai achetée hier.'),O('Phnom Penh est la ville où je suis née.'),
+  T('C’est le jardin ___ je plante mes fleurs.','où',null,'C’est le jardin où je plante mes fleurs.'),
+  X('Thomas cherche un appartement {qui} a un balcon. Il a trouvé une annonce {qu’}il aime beaucoup. C’est dans le quartier {où} habite sa sœur.'),
+  X('Phnom Penh est la ville {où} je suis née. Sara est la petite fille {qui} chante tout le temps. Les fleurs {que} Thibault achète sont toujours belles.'),
+  W('Voici la chambre {où} je dors. Le salon est la pièce {que} je préfère. Ce sont des voisins {qui} sont très gentils.'),
+  D('C’est la maison où j’habite.'),D('Le canapé que j’ai acheté est confortable.'),
+  SR(['qui','que','où'],[['… est grand',0],['… coûte cher',0],['… j’aime',1],['… tu préfères',1],['… je travaille',2],['… on dort',2]],'Quel pronom relatif ?'),
+  E('C’est un studio *que* est très clair.','qui','Sujet du verbe « est » → qui.'),
+  E('La ville *que* je travaille est loin.','où','Un lieu → où.'),
+  E('La robe *qui* j’ai achetée est rose.','que','Complément d’objet → que.'),
+  RD('Sur le site Voisins solidaires, Khalid donne un fauteuil gris qui est encore très bien. Léonie, elle, a perdu son chat, un chat noir qui s’appelle Minou.','Qu’est-ce que Khalid donne ?','un fauteuil',['un chat','un canapé-lit'])]},
+ {t:'Meubles et quartier',k:'Vocabulaire',r:`<h2>Le mobilier et le quartier</h2><ul><li>Meubles : <b>le canapé</b>, <b>la table basse</b>, <b>l’étagère</b>, <b>le placard</b>, <b>le lit</b>, <b>la table de chevet</b>, <b>le tabouret</b></li><li>Déco : <b>le coussin</b>, <b>le rideau</b>, <b>la lampe</b>, <b>la plante</b>, <b>le cadre</b>, <b>l’horloge</b></li><li>Équipement : <b>le four</b>, <b>le frigo</b>, <b>le lave-linge</b>, <b>le lave-vaisselle</b>, <b>la couette</b></li><li>Quartier : <b>animé</b>, <b>tranquille</b>, <b>commerçant</b>, <b>historique</b>, <b>chic</b>, <b>populaire</b>, <b>les espaces verts</b></li></ul>`,I:[
+  Q('On y met la viande, le fromage, les jus…','le réfrigérateur',['le four','le placard']),
+  Q('On l’utilise pour faire un gâteau :','le four',['l’évier','la couette']),
+  Q('On dort avec pour ne pas avoir froid :','la couette',['le coussin','le rideau']),
+  Q('On l’utilise pour laver les vêtements :','le lave-linge',['le lave-vaisselle','le lavabo']),
+  Q('Petite table à côté du lit :','la table de chevet',['la table basse','le tabouret']),
+  P([['animé','vivant'],['ancien','historique'],['calme','tranquille'],['le canapé','le divan'],['le lave-linge','la machine à laver']],'Associe les synonymes'),
+  Q('Un quartier avec beaucoup de magasins est…','commerçant',['tranquille','historique']),
+  Q('Objet de décoration pour une photo :','un cadre',['une horloge','une étagère']),
+  G('J’ai mis des ___ sur le canapé.','coussins',['rideaux','placards']),
+  G('Il y a une jolie ___ verte dans le salon.','plante',['douche','évier']),
+  O('Mon quartier est animé et commerçant.'),O('Il y a beaucoup d’espaces verts dans ma ville.'),
+  L('le lave-vaisselle',['le lave-vaisselle','le lave-linge','le lavabo']),
+  X('Dans ma chambre, il y a un {lit} deux places avec une grosse {couette}, une table de chevet avec une {lampe} et un grand {placard} pour mes vêtements.',['four']),
+  X('Mon quartier est très {animé} : il y a beaucoup de {magasins} et de cafés. Mais il y a aussi des {espaces verts} pour se promener.'),
+  W('On met la nourriture dans le {frigo|réfrigérateur}. On cuit un gâteau dans le {four}. On lave les vêtements dans le {lave-linge}.'),
+  D('Il y a une plante dans le salon.'),D('Mon quartier est calme et tranquille.'),
+  SR(['Les meubles','La décoration','L’équipement'],[['le canapé',0],['l’étagère',0],['la chaise',0],['le coussin',1],['le rideau',1],['le cadre photo',1],['le four',2],['le lave-vaisselle',2],['le frigo',2]]),
+  E('On dort avec une *couettes* quand il fait froid.','couette','une → singulier.'),
+  RD('Marie part 100 jours en bateau. Dans sa cabine, il y a un lit deux places avec une couette bleue, un bureau blanc, un sofa, un téléviseur, une salle d’eau et même un balcon !','De quelle couleur est la couette ?','bleue',['blanche','rose']),
+  RD('Le musée Horta se trouve dans une petite rue calme et tranquille. Le Centre de la bande dessinée est dans un quartier ancien et animé, au centre historique de Bruxelles.','Le Centre de la BD est dans un quartier…','ancien et animé',['calme et tranquille','neuf et chic'])]},
+ {t:'La comparaison',k:'Grammaire',r:`<h2>Comparer</h2><ul><li>Adjectif / adverbe : <b>plus</b>, <b>moins</b>, <b>aussi</b> … <b>que</b> : <i>Lyon est aussi animée que Bordeaux.</i></li><li>Nom : <b>plus de</b>, <b>moins de</b>, <b>autant de</b> … <b>que</b> : <i>autant de pièces que</i></li><li>Verbe : verbe + <b>plus / moins / autant</b> (que) : <i>Elle travaille autant que moi.</i></li><li>Attention : bon → <b>meilleur</b> · bien → <b>mieux</b> · mauvais → <b>pire</b></li></ul>`,I:[
+  G('Lyon est ___ animée que Bordeaux. (=)','aussi',['autant','même']),
+  G('Il y a ___ de pièces dans un T2 que dans un F2. (=)','autant',['aussi','plus']),
+  G('À la campagne, il y a ___ de magasins qu’en ville. (−)','moins',['plus','aussi']),
+  G('J’aime ___ ce quartier. (+, bien)','mieux',['meilleur','plus bien']),
+  G('Ce croissant est ___ que l’autre ! (+, bon)','meilleur',['plus bon','mieux']),
+  G('Les roses coûtent ___ cher que les tulipes. (+)','plus',['autant','meilleur']),
+  G('Kunthea travaille ___ que moi. (=)','autant',['aussi','même']),
+  G('Ma fille dépense ___ d’argent que moi ! (+)','plus',['meilleur','aussi']),
+  Q('Quelle phrase est correcte ?','Ce restaurant est meilleur que l’autre.',['Ce restaurant est plus bon que l’autre.','Ce restaurant est mieux bon que l’autre.']),
+  Q('Quelle phrase est correcte ?','Elle chante mieux que moi.',['Elle chante meilleur que moi.','Elle chante plus bien que moi.']),
+  O('Le studio est moins cher que l’appartement.'),O('Il y a plus de fleurs au marché qu’au supermarché.'),
+  T('bon → ___ (comparatif +)','meilleur',null,'meilleur'),T('bien → ___ (comparatif +)','mieux',null,'mieux'),
+  X('À la campagne, les logements sont {moins} chers qu’en ville. Il y a {plus d’}espaces verts et on vit {mieux}. Mais il y a {moins de} magasins.'),
+  X('Ce croissant est {meilleur} que l’autre. Thibault cuisine {mieux} que moi. Ma fille mange {autant} que son père !',['plus bon']),
+  W('(+) Le studio est {plus} grand que la chambre. (=) Elle travaille {autant} que moi. (−) Il y a {moins} de bruit ici. (+, bon) C’est la {meilleure} solution.'),
+  D('C’est moins cher à la campagne.'),D('On vit mieux ici.'),
+  SR(['aussi','autant'],[['… grand que',0],['… cher que',0],['… vite que',0],['… de pièces que',1],['Il travaille …',1],['… d’argent que',1]],'aussi ou autant ?'),
+  E('Elle chante *meilleur* que moi.','mieux','chanter (verbe) → bien → mieux.'),
+  E('Lyon est *autant* belle que Paris.','aussi','Adjectif → aussi.'),
+  E('Il y a autant *des* pièces ici.','de','autant DE + nom.'),
+  RD('Nina vit dans un bus avec son mari. La cuisine est moins grande qu’une cuisine classique, mais elle est aussi bien. Ils sortent plus qu’avant et ils ont un meilleur cadre de vie.','Pour Nina, vivre dans un bus, c’est…','mieux qu’avant',['pire qu’avant','trop petit'])]},
+ {t:'Si… / Quel dommage !',k:'Grammaire · Communication',r:`<h2>La condition</h2><p><b>Si</b> + présent → présent, futur ou impératif :</p><p><i>Si tu viens, on <b>ira</b> au cinéma. Si tu es fatiguée, <b>repose-toi</b> !</i></p><p>Jamais de futur après <b>si</b>. <b>Si</b> + il → <b>s’il</b>.</p><p>Déception : <b>Zut !</b> · <b>Mince !</b> · <b>C’est dommage.</b> · <b>Je suis déçue.</b></p><p>Consoler : <b>Ne t’inquiète pas.</b> · <b>Ce n’est pas grave.</b> · <b>Courage !</b> · <b>Ça va aller.</b></p>`,I:[
+  G('Si tu ___ le loyer à temps, le propriétaire sera content.','paies',['paieras','payais']),
+  G('Si on gagne de l’argent, on ___ un voyage en France.','fera',['ferons','faire']),
+  G('S’il pleut, nous ___ à la maison.','resterons',['resterait','restions']),
+  G('Si tu ___ des fleurs, j’en achète aussi.','achètes',['achèteras','achetais']),
+  Q('Quelle phrase est correcte ?','Si tu viens, on ira au cinéma.',['Si tu viendras, on ira au cinéma.','Si tu venir, on ira au cinéma.']),
+  Q('Pour exprimer sa déception :','Quel dommage ! Je suis déçue.',['Super, j’adore !','Ne t’inquiète pas.']),
+  Q('Pour consoler quelqu’un :','Ne t’inquiète pas, ça va aller.',['C’est nul !','Quelle horreur !']),
+  Q('« Je suis déçue » veut dire :','Je suis triste : ce n’est pas ce que j’espérais.',['Je suis très contente.','Je suis fatiguée.']),
+  Q('Ton amie n’a pas eu l’appartement. Tu dis :','Courage, tu vas en trouver un autre !',['Tant mieux !','Ça marche !']),
+  O('Ne t’inquiète pas, ce n’est pas grave.'),O('Si j’ai le temps, je vais au marché aux fleurs.'),
+  L('Quel dommage !',['Quel dommage !','Quel fromage !','Quelle dame âgée !']),
+  X('Si tu {es} disponible, tu {peux} passer chez moi. S’il {pleut}, on {ira} au musée. Si tu vois un chat noir, {appelle}-moi !',['seras','pleuvra']),
+  W('Si tu as faim, (manger) {mange} une banane ! S’il fait chaud, nous (aller) {allons|irons} à la piscine. Si elle (venir) {vient}, je suis contente.'),
+  D('Ne t’inquiète pas, ça va aller.'),D('Si tu veux, on peut sortir.'),
+  SR(['Déception','Consoler'],[['Zut !',0],['Mince !',0],['C’est dommage.',0],['Ce n’est pas grave.',1],['Courage !',1],['Ça va aller.',1]]),
+  E('Si tu *viendras*, on ira au cinéma.','viens','Si + présent.'),
+  E('S’il *fera* beau, on sort.','fait','Si + présent.'),
+  RD('Léonie : « J’ai perdu Minou… Si vous voyez un chat noir, contactez-moi ! »\nRomain : « Mince ! Ne t’inquiète pas, je suis sûr qu’il va revenir. »','Romain…','console Léonie',['est en colère contre Léonie','a trouvé le chat']),
+  RD('La ville du quart d’heure, c’est une idée de l’urbaniste Carlos Moreno : tous les lieux importants sont à 15 minutes à pied ou à 5 minutes à vélo.','À pied, les lieux importants sont à…','15 minutes',['5 minutes','1 heure'])]}
+]},
+{t:'Tous pareils, tous différents',s:'Unité 4',fl:'rose',col:'#c22f52',open:'2027-01-11',L:[
+ {t:'L’apparence physique',k:'Vocabulaire',r:`<h2>L’apparence</h2><ul><li>Visage : <b>les cheveux longs / courts / bruns / gris</b>, <b>le sourire</b>, <b>les fossettes</b>, <b>le menton</b>, <b>barbu</b>, <b>chauve</b>, <b>dégarni</b></li><li>Silhouette : <b>mesurer 1,60 m</b>, <b>être de grande taille</b>, <b>faire du 38</b>, <b>musclé</b>, <b>rond</b>, <b>costaud</b>, <b>sec / mince</b></li><li><b>avoir bonne mine</b>, <b>être bien dans sa peau</b>, <b>les critères de beauté</b></li><li>Ressemblance : <b>ressembler à</b>, <b>être le sosie de</b>, <b>avoir la tête de l’emploi</b></li><li>Mode : <b>le/la mannequin</b>, <b>défiler</b>, <b>poser</b>, <b>porter des vêtements</b>, <b>le créateur, la créatrice</b></li></ul><p>Phonétique : <b>beau</b> [o] ≠ <b>bon</b> [ɔ̃] · <b>la</b> [a] ≠ <b>an</b> [ɑ̃] · <b>vrai</b> [ɛ] ≠ <b>vingt</b> [ɛ̃]</p>`,I:[
+  P([['barbu','a une barbe'],['chauve','n’a pas de cheveux'],['musclé','fait beaucoup de sport'],['âgé','n’est plus jeune'],['corpulent','rond, costaud']]),
+  G('Il est ___ : il n’a plus de cheveux.','chauve',['barbu','musclé']),
+  G('Elle ___ 1,60 m.','mesure',['fait de','porte']),
+  G('Je fais ___ 38.','du',['le','de la']),
+  G('Quand elle sourit, elle a de jolies ___ .','fossettes',['mentons','barbes']),
+  Q('« Être bien dans sa peau » =','se sentir bien avec soi-même',['avoir une belle peau','avoir chaud']),
+  Q('« Avoir bonne mine » =','avoir l’air en forme',['avoir un bon crayon','être riche']),
+  Q('Être le « sosie » de quelqu’un =','lui ressembler beaucoup',['être son ami','être son mannequin']),
+  Q('La personne qui présente les vêtements dans un défilé :','le/la mannequin',['le créateur','le sosie']),
+  G('Elle ___ des vêtements élégants.','porte',['pose','défile']),
+  G('Elle ressemble ___ sa mère.','à',['de','par']),
+  O('Elle a les cheveux longs et bruns.'),O('Il est de grande taille et très musclé.'),
+  T('Le contraire de « jeune » : ___',['âgé','âgée','vieux','vieille'],null,'âgé'),
+  L('beau',['beau','bon','banc'],'[o] dans « beau », [ɔ̃] dans « bon », [ɑ̃] dans « banc ».'),
+  X('Caroline est {mannequin}. Elle a 61 ans et de longs {cheveux} gris. Elle {pose} pour des photographes et elle défile pour des créateurs. Elle fait {une taille} 44.',['barbe','sosie']),
+  X('Franck Samson est le {sosie} de Napoléon. Il a le même visage rond et la même {fossette} au menton. Aujourd’hui, il est {barbu} et un peu {dégarni}.',['musclé']),
+  W('Il n’a plus de cheveux : il est {chauve|dégarni}. Elle mesure 1,50 m : elle est {petite}. Il fait beaucoup de sport : il est {musclé}.'),
+  D('Elle a les cheveux longs et noirs.'),D('Tu as très bonne mine !'),
+  SR(['Le visage','La silhouette'],[['le menton',0],['les fossettes',0],['le sourire',0],['musclé',1],['de grande taille',1],['corpulent',1]]),
+  E('Elle *mesures* un mètre soixante.','mesure','elle → mesure.'),
+  E('Il ressemble *de* son père.','à','ressembler À quelqu’un.'),
+  RD('Jérémie mesure 1,55 m. Il veut devenir mannequin, mais dans la mode, les hommes doivent souvent être grands, musclés et minces. « Mais c’est nous qui portons les vêtements ! » dit-il.','Pourquoi c’est difficile pour Jérémie ?','il est de petite taille',['il est trop âgé','il n’aime pas la mode'])]},
+ {t:'L’équivalence',k:'Grammaire',r:`<h2>Dire « pareil »</h2><ul><li><b>le même</b> / <b>la même</b> / <b>les mêmes</b> + nom (que) : <i>J’ai la même robe que toi !</i></li><li><b>aussi</b> + adjectif / adverbe + que : <i>Elle est aussi jolie que sa maman.</i></li><li><b>autant de</b> + nom + que : <i>autant de fleurs que moi</i></li><li>verbe + <b>autant que</b> : <i>J’ai travaillé autant que toi.</i></li><li><b>pareil(le)</b> = identique : <i>Ces deux robes sont pareilles.</i></li></ul>`,I:[
+  G('J’ai acheté ___ robe que toi !','la même',['le même','les mêmes']),
+  G('Vous avez ___ nez.','le même',['la même','aussi']),
+  G('Franck est ___ grand que Napoléon.','aussi',['autant','le même']),
+  G('Avant, il n’y avait pas ___ de mannequins atypiques.','autant',['aussi','la même']),
+  G('J’ai travaillé ___ que toi.','autant',['aussi','les mêmes']),
+  G('Nous avons ___ goûts.','les mêmes',['la même','autant']),
+  G('Sara est ___ jolie que sa maman.','aussi',['autant','même']),
+  G('Elle a ___ de fleurs que moi !','autant',['aussi','la même']),
+  G('Ces deux bouquets ont ___ couleur.','la même',['le même','autant']),
+  G('Ces deux robes sont ___ .','pareilles',['pareils','pareille']),
+  Q('« Autant » s’utilise avec…','un nom (autant de…) ou un verbe',['un adjectif','une couleur']),
+  Q('« Aussi » s’utilise avec…','un adjectif ou un adverbe',['un nom','un verbe seul']),
+  Q('« Pareil » veut dire…','identique',['différent','petit']),
+  O('Nous avons les mêmes chaussures.'),O('Il gagne autant d’argent que son frère.'),
+  X('Sara a {les mêmes} yeux que sa maman. Elle est {aussi} jolie qu’elle et elle a {autant d’}énergie que son papa !',['la même']),
+  W('J’ai {la même} robe que toi ! Il est {aussi} grand que son frère. Elle a {autant} de fleurs que moi.'),
+  D('Nous avons les mêmes goûts.'),D('Il est aussi grand que son père.'),
+  SR(['le même','la même','les mêmes'],[['nez',0],['visage',0],['robe',1],['couleur',1],['yeux',2],['chaussures',2]],'le même, la même ou les mêmes ?'),
+  E('J’ai *le* même robe que toi.','la','robe → féminin : la même.'),
+  E('Elle est *autant* gentille que sa sœur.','aussi','Adjectif → aussi.'),
+  RD('Au début, Franck Samson était aussi grand que Napoléon, à 2 cm près. Il avait le même visage rond. Aujourd’hui, il est barbu et il ne lui ressemble plus autant.','Aujourd’hui, Franck…','ressemble moins à Napoléon',['ressemble plus à Napoléon','est plus grand que Napoléon'])]},
+ {t:'Le caractère',k:'Vocabulaire',r:`<h2>Qualités et défauts</h2><ul><li>Qualités : <b>chaleureux</b>, <b>curieux</b>, <b>discret</b>, <b>doux</b>, <b>fidèle</b>, <b>honnête</b>, <b>optimiste</b>, <b>travailleur</b>, <b>réfléchi</b>, <b>spontané</b></li><li>Défauts : <b>paresseux</b>, <b>menteur</b>, <b>têtu</b>, <b>prétentieux</b>, <b>pessimiste</b>, <b>peureux</b>, <b>autoritaire</b>, <b>maniaque</b></li><li>Féminin : -eux → <b>-euse</b>, -eur → <b>-euse</b>, discret → <b>discrète</b>, doux → <b>douce</b></li><li><b>avoir une mémoire d’éléphant</b>, <b>avoir des yeux de lynx</b>, <b>être têtu comme une mule</b></li><li><b>C’est quelqu’un de discret.</b> · <b>Il est d’un naturel timide.</b> · <b>Elle est douée pour la communication.</b></li></ul>`,I:[
+  P([['paresseux','n’aime pas faire d’efforts'],['menteur','ne dit pas la vérité'],['prétentieux','s’imagine parfait'],['pessimiste','voit tout en noir'],['maniaque','déteste le désordre']]),
+  P([['optimiste','pessimiste'],['travailleur','paresseux'],['honnête','menteur'],['discret','bruyant'],['courageux','peureux']],'Associe les contraires'),
+  G('Lucie n’est pas du tout stupide : elle est très ___ .','réfléchie',['têtue','paresseuse']),
+  G('Tatiana ne ment jamais, elle est toujours ___ .','honnête',['menteuse','envieuse']),
+  G('Antoine ne va pas changer d’avis : il est vraiment ___ .','têtu',['doux','spontané']),
+  G('Yann voyage toujours seul ; il est ___ .','indépendant',['fidèle','bruyant']),
+  Q('« Avoir une mémoire d’éléphant » =','se souvenir de tout',['être très gros','oublier facilement']),
+  Q('« Avoir des yeux de lynx » =','voir très bien',['avoir de beaux yeux','être jaloux']),
+  Q('« Être têtu comme une mule » =','ne jamais changer d’avis',['travailler beaucoup','être très fort']),
+  Q('Féminin de « chaleureux » :','chaleureuse',['chaleureuxe','chaleureusse']),
+  Q('Féminin de « discret » :','discrète',['discrette','discrè']),
+  Q('Féminin de « doux » :','douce',['douxe','douse']),
+  O('Je suis curieuse et optimiste.'),O('Il est un peu têtu mais très fidèle.'),
+  X('Dans les fables de La Fontaine, le renard est intelligent et {menteur}. Le chien est {fidèle} à son maître. Le lion est {autoritaire} et cruel. La fourmi est {travailleuse}, mais la cigale est {paresseuse}.',['honnête']),
+  W('Masculin → féminin : curieux → {curieuse} ; discret → {discrète} ; doux → {douce} ; travailleur → {travailleuse}.'),
+  D('Ma meilleure amie est très chaleureuse.'),D('Il est têtu comme une mule.'),
+  SR(['Qualité','Défaut'],[['honnête',0],['fidèle',0],['optimiste',0],['chaleureux',0],['menteur',1],['paresseux',1],['prétentieux',1],['têtu',1]]),
+  E('Ma fille est très *curieux*.','curieuse','Féminin : curieuse.'),
+  E('Elle est *discrette* et réfléchie.','discrète','discret → discrète.'),
+  RD('Vous êtes un peu maniaque ? Le désordre vous énerve ? Ce n’est pas grave : vous êtes ordonné et vous trouvez vite toutes vos affaires !','Selon le texte, une personne maniaque est aussi…','ordonnée',['paresseuse','bruyante']),
+  RD('Chez La Fontaine, la fourmi est toujours inquiète et travailleuse. Au contraire, la cigale est optimiste et paresseuse.','La cigale est…','optimiste et paresseuse',['inquiète et travailleuse','fidèle et honnête'])]},
+ {t:'Chaque, tout, tous…',k:'Grammaire',r:`<h2>Les adjectifs indéfinis</h2><ul><li><b>chaque</b> + nom <b>singulier</b> (invariable) : <i>chaque matin, chaque fleur</i></li><li><b>tout</b> le / <b>toute</b> la / <b>tous</b> les / <b>toutes</b> les + nom</li></ul><div class="tbl"><span>tout</span><span>le gâteau, le monde</span><span>toute</span><span>la journée</span><span>tous</span><span>les samedis</span><span>toutes</span><span>les couleurs</span></div><p><b>Tout</b> peut aussi vouloir dire « toutes les choses » : <i>Tout va bien.</i></p>`,I:[
+  G('Je vais regarder ___ profil.','chaque',['chaques','tout']),
+  G('___ les corps sont beaux.','Tous',['Toutes','Chaque']),
+  G('___ les personnes auront une photo.','Toutes',['Tous','Chaque']),
+  G('Elle mange une mangue ___ matin.','chaque',['tous','toute']),
+  G('J’ai mangé ___ le gâteau !','tout',['toute','tous']),
+  G('Elle a dépensé ___ son argent !','tout',['toute','tous']),
+  G('Il a plu ___ la journée.','toute',['tout','toutes']),
+  G('Je vais au marché ___ les samedis.','tous',['toutes','chaque']),
+  G('___ fleur a un parfum différent.','Chaque',['Toutes','Tous']),
+  G('Elle connaît ___ les couleurs de l’arc-en-ciel.','toutes',['tous','chaque']),
+  Q('Après « chaque », le nom est…','au singulier',['au pluriel','toujours féminin']),
+  T('« tous les élèves » → ___ élève','chaque',null,'chaque élève'),
+  O('Chaque personne est unique.'),O('Toutes les fleurs sont belles.'),
+  X('{Chaque} matin, Kunthea arrose {toutes} les fleurs. Elle travaille dans le jardin {tout} l’après-midi et elle cueille des mangues {tous} les deux jours.'),
+  W('{Tous} les enfants aiment le jardin. Elle a lu {toute} la nuit. {Chaque} plante est différente. Il a mangé {tout} le gâteau.'),
+  D('Chaque fleur est différente.'),D('Tout le monde a des défauts.'),
+  SR(['tout','toute','tous','toutes'],[['… le monde',0],['… le jardin',0],['… la journée',1],['… la famille',1],['… les jours',2],['… les arbres',2],['… les fleurs',3],['… les semaines',3]]),
+  E('*Chaques* personne est unique.','Chaque','chaque est invariable.'),
+  E('Il a plu *tout* la journée.','toute','journée → féminin : toute.'),
+  RD('Le coach Axel donne des conseils sur son site. Il dit : « Chaque qualité peut cacher un défaut, et tous les défauts ont un côté positif. »','Pour Axel, les défauts…','ont tous un côté positif',['sont toujours graves','n’existent pas'])]},
+ {t:'Le mien, le tien… et les compliments',k:'Grammaire · Communication',r:`<h2>Pronoms possessifs</h2><div class="tbl"><span>à moi</span><span>le mien, la mienne, les miens, les miennes</span><span>à toi</span><span>le tien, la tienne…</span><span>à lui / elle</span><span>le sien, la sienne…</span><span>à nous</span><span>le nôtre, la nôtre, les nôtres</span><span>à vous</span><span>le vôtre, la vôtre, les vôtres</span><span>à eux</span><span>le leur, la leur, les leurs</span></div><p>Compliments : <b>Vous êtes une fée !</b> · <b>Tu es trop forte !</b> · <b>Cette couleur te donne bonne mine.</b> · <b>Ça te va très bien !</b> — Réponse : <b>Merci, c’est gentil !</b></p>`,I:[
+  G('C’est ton chapeau ? — Oui, c’est ___ .','le mien',['la mienne','les miens']),
+  G('C’est ta robe ? — Oui, c’est ___ .','la mienne',['le mien','la tienne']),
+  G('Ce sont tes fleurs ? — Oui, ce sont ___ .','les miennes',['les miens','le mien']),
+  G('Ma maison est petite, ___ est grande. (à toi)','la tienne',['le tien','la sienne']),
+  G('Mes cheveux sont courts, ___ sont longs. (à elle)','les siens',['les siennes','le sien'],'cheveux = masculin pluriel → les siens.'),
+  G('Notre jardin est joli. Et ___ ? (à vous)','le vôtre',['la vôtre','le leur']),
+  G('C’est la voiture de Dara et Sophea ? — Oui, c’est ___ .','la leur',['le leur','les leurs']),
+  Q('Pour faire un compliment :','Elle est superbe, ta robe !',['Elle est bizarre, ta robe.','Ta robe ne me plaît pas.']),
+  Q('Pour faire un compliment :','Ça te va très bien !',['Ça ne te va pas du tout.','C’est pas mon truc.']),
+  Q('On te dit : « Ton jardin est magnifique ! »','Merci, c’est gentil !',['Ce n’est pas possible.','Je suis désolée.']),
+  O('Ta coiffure te va très bien !'),O('J’adore ton jardin, il est magnifique !'),
+  L('Tu as très bonne mine aujourd’hui !',['Tu as très bonne mine aujourd’hui !','Tu as très mauvaise mine aujourd’hui !','Tu as très bonne mine ce matin !']),
+  L('vingt',['vingt','vent','vont'],'[ɛ̃] dans « vingt », [ɑ̃] dans « vent », [ɔ̃] dans « vont ».'),
+  X('— C’est ta photo de profil ? — Oui, c’est {la mienne}. Et toi, tu as changé {la tienne} ? — Oui ! Et mes parents ont changé {la leur} aussi.',['les leurs','le mien']),
+  X('— Tu es {superbe} aujourd’hui ! Cette couleur te donne bonne {mine}. — Merci, c’est {gentil} !',['désolée']),
+  W('Ce sont mes fleurs → ce sont {les miennes}. C’est ton jardin → c’est {le tien}. C’est notre maison → c’est {la nôtre}.'),
+  D('Merci, c’est très gentil !'),D('Ce jardin est le nôtre.'),
+  SR(['Un compliment','Pas un compliment'],[['Vous êtes une fée !',0],['Tu es trop forte !',0],['Ça te va très bien.',0],['Ce n’est pas ton style.',1],['Tu as mauvaise mine.',1],['Ta robe est bizarre.',1]]),
+  E('C’est ma robe, c’est *le* mienne.','la','la mienne (robe = féminin).'),
+  E('Mes cheveux sont courts, les *siennes* sont longs.','siens','cheveux = masculin pluriel.'),
+  RD('Sur un réseau professionnel, il faut avoir l’air sérieux et être seul sur la photo. Sur un réseau personnel, on peut montrer ses passions et ses loisirs.','Sur un réseau professionnel, la photo doit être…','sérieuse',['avec toute la famille','très drôle'])]}
+]}];
+
+
+/* ============ JARDIN : PLANTES, DÉCOR, VISITEURS, ENGRAIS ============ */
+const PLANTS=[
+ {id:'marguerite',k:'f',n:'une marguerite',p:10,need:1,b:1,c:'#ffffff'},
+ {id:'coquelicot',k:'f',n:'un coquelicot',p:12,need:1,b:1,c:'#e0322a'},
+ {id:'tulipe',k:'f',n:'une tulipe',p:15,need:2,b:2,c:'#e8577e'},
+ {id:'tournesol',k:'f',n:'un tournesol',p:18,need:2,b:2,c:'#f6c21c'},
+ {id:'lavande',k:'f',n:'de la lavande',p:20,need:2,b:2,c:'#8a63c9'},
+ {id:'jasmin',k:'f',n:'du jasmin',p:25,need:3,b:3,c:'#fffaf0'},
+ {id:'rose',k:'f',n:'une rose',p:30,need:3,b:3,c:'#d42f55'},
+ {id:'hortensia',k:'f',n:'un hortensia',p:40,need:4,b:4,c:'#7ea6e8'},
+ {id:'pivoine',k:'f',n:'une pivoine',p:45,need:4,b:4,c:'#f39cb7'},
+ {id:'orchidee',k:'f',n:'une orchidée',p:60,need:5,b:5,c:'#d39be6'},
+ {id:'lotus',k:'f',n:'un lotus',p:80,need:5,b:6,c:'#f28aad',req:'bassin'},
+ {id:'rumdoul',k:'f',n:'un rumdoul',p:0,need:5,b:8,c:'#f4e6a6',rare:1,info:'La fleur nationale du Cambodge. Elle ne s’achète pas : on la gagne !'},
+ {id:'citronnier',k:'t',n:'un citronnier',p:50,need:3,b:3,fr:'des citrons',fp:8,fc:'#f5d63a',crown:'round',leaf:'#4f9a62'},
+ {id:'bananier',k:'t',n:'un bananier',p:60,need:3,b:3,fr:'des bananes',fp:9,fc:'#f2d64b',crown:'palm',leaf:'#5fae72'},
+ {id:'manguier',k:'t',n:'un manguier',p:90,need:4,b:4,fr:'des mangues',fp:13,fc:'#f4a32b',crown:'round',leaf:'#3f8f57'},
+ {id:'oranger',k:'t',n:'un oranger',p:100,need:4,b:4,fr:'des oranges',fp:14,fc:'#f08a1c',crown:'round',leaf:'#47955c'},
+ {id:'frangipanier',k:'t',n:'un frangipanier',p:110,need:4,b:7,fc:'#fffaf0',crown:'round',leaf:'#6aa86f',deco:1,info:'Un arbre très parfumé, sans fruits, mais tellement beau !'},
+ {id:'pommier',k:'t',n:'un pommier',p:120,need:5,b:5,fr:'des pommes',fp:16,fc:'#d9363e',crown:'round',leaf:'#4f9a62'},
+ {id:'cerisier',k:'t',n:'un cerisier',p:150,need:5,b:7,fr:'des cerises',fp:20,fc:'#a3122a',crown:'round',leaf:'#4f9a62',bloom:'#f7bcd0'},
+ {id:'cocotier',k:'t',n:'un cocotier',p:180,need:6,b:5,fr:'des noix de coco',fp:24,fc:'#7a4a1c',crown:'palm',leaf:'#4f9a62'},
+ {id:'durian',k:'t',n:'un durian',p:260,need:7,b:5,fr:'des durians',fp:36,fc:'#9bbf3a',crown:'round',leaf:'#3c7f4c',info:'Le roi des fruits… qui sent très fort !'}];
+const FERT=[{id:'simple',n:'un sac d’engrais',p:6,v:1,d:'+1 soin',km:'ធ្វើឲ្យដុះលឿន +១'},{id:'bio',n:'du compost bio',p:15,v:3,d:'+3 soins',km:'ធ្វើឲ្យដុះលឿន +៣'},{id:'miracle',n:'l’engrais miracle',p:45,v:99,d:'La plante pousse d’un coup !',km:'រុក្ខជាតិដុះពេញវ័យភ្លាមៗ'}];
+const DECOR=[{id:'nichoir',n:'un nichoir',p:40,b:2,d:'Pour accueillir les oiseaux'},{id:'banc',n:'un banc',p:50,b:3,d:'Pour que les voisins s’assoient'},{id:'ruche',n:'une ruche',p:70,b:3,d:'Pour les abeilles'},{id:'bassin',n:'un bassin',p:90,b:5,d:'Pour la grenouille et les lotus'},{id:'lanternes',n:'des lanternes',p:120,b:8,d:'Le jardin brille le soir'},{id:'fontaine',n:'une fontaine',p:180,b:10,d:'Les touristes adorent !'},{id:'arche',n:'une arche de roses',p:250,b:15,d:'L’entrée d’un vrai jardin de château'}];
+const EXPAND=[60,120,200,320,480];
+const VISITORS=[
+ {id:'papillons',n:'des papillons',inc:2,req:'3 fleurs épanouies',ok:g=>g.bf>=3,say:'Les papillons adorent tes fleurs !'},
+ {id:'abeilles',n:'des abeilles',inc:4,req:'une ruche et 6 fleurs épanouies',ok:g=>g.dec.ruche&&g.bf>=6,say:'Les abeilles font du miel avec tes fleurs.'},
+ {id:'mesange',n:'une mésange',inc:4,req:'un nichoir et 1 arbre adulte',ok:g=>g.dec.nichoir&&g.at>=1,say:'La mésange chante tous les matins.'},
+ {id:'grenouille',n:'une grenouille',inc:3,req:'un bassin',ok:g=>g.dec.bassin,say:'La grenouille nage dans le bassin.'},
+ {id:'herisson',n:'un hérisson',inc:5,req:'3 arbres adultes',ok:g=>g.at>=3,say:'Le hérisson dort sous les arbres.'},
+ {id:'voisine',n:'Madame Dupont, la voisine',inc:8,req:'un banc et 30 points de beauté',ok:g=>g.dec.banc&&g.b>=30,say:null},
+ {id:'touristes',n:'des touristes',inc:15,req:'une fontaine et 60 points de beauté',ok:g=>g.dec.fontaine&&g.b>=60,say:'Quel jardin magnifique ! On peut prendre une photo ?'},
+ {id:'photographe',n:'une photographe de magazine',inc:25,req:'100 points de beauté et 5 arbres adultes',ok:g=>g.b>=100&&g.at>=5,say:'Votre jardin va être dans notre magazine !'}];
+const DUPONT=['Bonjour Kunthea ! Ça te dit de prendre un thé ?','Tu te souviens de l’orage d’hier ? Quelle pluie !','Quand j’étais petite, ma grand-mère avait un jardin comme le tien.','Ton jardin est plus beau que le mien !','Si tu as des mangues, j’en achète !','Elle te va très bien, cette couleur !','Je ne suis jamais allée au Cambodge. C’est beau ?','Il fait chaud aujourd’hui : on est bien sous tes arbres.','Chaque matin, je regarde tes fleurs par la fenêtre.','Tu es trop forte, tout pousse chez toi !'];
+const QUESTS={
+ e:[{t:'Termine 1 leçon',km:'បញ្ចប់មេរៀន ១',k:'lessons',g:1},{t:'Gagne 25 XP',km:'ទទួលបាន ២៥ XP',k:'xp',g:25},{t:'Réponds juste 10 fois du premier coup',km:'ឆ្លើយត្រូវ ១០ ដង នៅលើកទីមួយ',k:'first',g:10},{t:'Réussis 1 dictée',km:'សរសេរតាមការស្ដាប់ឲ្យត្រូវ ១ ដង',k:'dok',g:1}],
+ m:[{t:'Termine 2 leçons',km:'បញ្ចប់មេរៀន ២',k:'lessons',g:2},{t:'Réussis 1 texte à trous à écrire sans faute',km:'បំពេញចន្លោះដោយសរសេរ ១ ដោយគ្មានកំហុស',k:'wok',g:1},{t:'Réussis 2 textes à trous sans faute',km:'បំពេញចន្លោះ ២ ដោយគ្មានកំហុស',k:'xok',g:2},{t:'Obtiens 2 étoiles ou plus dans 2 leçons',km:'ទទួលបានផ្កាយ ២ ឬច្រើនជាងនេះ ក្នុងមេរៀន ២',k:'s2',g:2},{t:'Fais une révision ou un mélange surprise',km:'រំលឹកមេរៀន ឬលេងលាយមេរៀន',k:'rev',g:1}],
+ h:[{t:'Obtiens 3 étoiles à une leçon',km:'ទទួលបានផ្កាយ ៣ ក្នុងមេរៀនមួយ',k:'s3',g:1},{t:'Termine un grand défi « L’essentiel »',km:'បញ្ចប់ការប្រកួតធំ « L’essentiel »',k:'boss',g:1},{t:'Termine 4 leçons',km:'បញ្ចប់មេរៀន ៤',k:'lessons',g:4},{t:'Fais une série de 12 bonnes réponses d’affilée',km:'ឆ្លើយត្រូវ ១២ ដង ជាប់ៗគ្នា',k:'combo',g:12},{t:'Réussis 3 dictées',km:'សរសេរតាមការស្ដាប់ឲ្យត្រូវ ៣ ដង',k:'dok',g:3}]};
+const TIERS=[['e','Facile','#3f8f57',10,'simple','ងាយ'],['m','Moyen','#d98a12',25,'bio','មធ្យម'],['h','Difficile','#c22f52',50,'rare','ពិបាក']];
+const LEVELS=[[0,'Graine'],[60,'Pousse'],[150,'Bourgeon'],[280,'Bouton de rose'],[450,'Fleur'],[700,'Bouquet'],[1000,'Jardinière'],[1400,'Fleuriste'],[1900,'Maîtresse des fleurs'],[2600,'Reine du jardin']];
+const PRAISE=['Bravo !','Magnifique !','Parfait !','Excellent !','Super !','Très bien !','Quelle championne !','C’est ça !','Génial !'];
+const COMMON=['marguerite','coquelicot','tulipe','tournesol','lavande','jasmin','rose'];
+
+/* ============ DESSINS ============ */
+const pet=(w,h)=>`M0,0 C${w},${-h*.35} ${w*.7},${-h} 0,${-h} C${-w*.7},${-h} ${-w},${-h*.35} 0,0Z`;
+const ring=(n,el,off=0)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${off+i*360/n})">${el}</g>`).join('');
+const FL={
+ marguerite:()=>ring(14,`<ellipse cx="0" cy="-10" rx="3" ry="8" fill="#fff" stroke="#e9dfe6" stroke-width=".6"/>`)+`<circle r="5" fill="#f2b705"/>`,
+ coquelicot:()=>ring(4,`<ellipse cx="0" cy="-8" rx="8.5" ry="9" fill="#e0322a"/>`,45)+`<circle r="3.5" fill="#2a1a1a"/>`,
+ tulipe:()=>`<path d="M-10,-2 Q-13,-20 -6,-22 L0,-13 L6,-22 Q13,-20 10,-2 Q0,8 -10,-2Z" fill="#e8577e"/><path d="M-4,-1 Q0,-20 4,-1Z" fill="#c93a62"/>`,
+ tournesol:()=>ring(18,`<path d="${pet(4,15)}" fill="#f6c21c"/>`)+`<circle r="8" fill="#7a4a1c"/><circle r="5" fill="#5a3412"/>`,
+ lavande:()=>Array.from({length:7},(_,i)=>`<ellipse cx="${i%2?2.5:-2.5}" cy="${-i*4}" rx="3" ry="3.5" fill="${i%2?'#9d7ad6':'#8a63c9'}"/>`).join(''),
+ jasmin:()=>ring(5,`<path d="${pet(4,11)}" fill="#fff" stroke="#e3dcd0" stroke-width=".6"/>`)+`<circle r="2.2" fill="#f2e27a"/>`,
+ rose:()=>`<circle r="12" fill="#d42f55"/><circle r="8.5" fill="#b81f44"/><path d="M-5,0 A5,5 0 1 1 3,4 A3,3 0 1 1 -1,-1" fill="none" stroke="#8f1232" stroke-width="1.6"/><circle r="12" fill="none" stroke="#e85c7c" stroke-width="1"/>`,
+ hortensia:()=>[[0,0],[-7,-3],[7,-3],[-4,-9],[4,-9],[0,-14],[-8,4],[8,4],[0,7]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5" fill="${['#7ea6e8','#9bb8f0','#8f86de'][i%3]}" stroke="#fff" stroke-width=".6"/>`).join(''),
+ pivoine:()=>ring(9,`<ellipse cx="0" cy="-8" rx="8" ry="9" fill="#f39cb7"/>`)+ring(7,`<ellipse cx="0" cy="-5" rx="5" ry="6" fill="#f7bccd"/>`,20)+`<circle r="4" fill="#fde0e8"/>`,
+ orchidee:()=>ring(3,`<ellipse cx="0" cy="-10" rx="5" ry="10" fill="#e6c6f0"/>`)+ring(2,`<ellipse cx="0" cy="-9" rx="7" ry="8" fill="#d39be6"/>`,60)+`<path d="M-5,2 Q0,14 5,2Z" fill="#a43fc4"/><circle r="2.5" fill="#fff4a8"/>`,
+ lotus:()=>[-60,-30,0,30,60].map(a=>`<g transform="rotate(${a}) translate(0,4)"><path d="${pet(7,22)}" fill="${a?'#f6a6c1':'#f28aad'}" stroke="#e26f98" stroke-width=".6"/></g>`).join('')+`<ellipse cy="2" rx="8" ry="3" fill="#f7d36b"/>`,
+ rumdoul:()=>ring(6,`<ellipse cx="0" cy="-7" rx="3.8" ry="7" fill="#f4e6a6" stroke="#dcc56a" stroke-width=".6"/>`,30)+`<circle r="3" fill="#e8c95a"/>`,
+ tulipeU:()=>FL.tulipe(),tournesolU:()=>FL.tournesol(),lavandeU:()=>FL.lavande(),roseU:()=>FL.rose()};
+const stem=h=>`<path d="M0,0 Q3,${h*.5} 0,${h}" stroke="#4f9a62" stroke-width="3" fill="none"/><path d="M1,${h*.55} q12,-8 16,-2 q-8,6 -16,2" fill="#5fae72"/><path d="M0,${h*.75} q-12,-6 -15,0 q8,5 15,0" fill="#4f9a62"/>`;
+const flower=(id,x,y,s=1,h=40)=>`<g transform="translate(${x},${y}) scale(${s})">${stem(h)}${FL[id]()}</g>`;
+const flowerIcon=id=>`<svg viewBox="-30 -30 60 75">${flower(id,0,-4,1,36)}</svg>`;
+const bud=`<svg viewBox="-30 -30 60 75"><path d="M0,0 Q3,18 0,36" stroke="#8fb89a" stroke-width="3" fill="none"/><path d="M0,4 C-9,-4 -6,-16 0,-20 C6,-16 9,-4 0,4Z" fill="#a8cdb2"/><path d="M0,4 C-4,-4 -3,-12 0,-16" stroke="#7fae8e" fill="none"/></svg>`;
+const mound=`<ellipse cx="0" cy="0" rx="14" ry="4" fill="#8a5a3c"/><ellipse cx="0" cy="-1" rx="10" ry="2.5" fill="#a26f4a"/>`;
+function tree(d,ready,s=1){const H=58;let o=`<g transform="scale(${s})"><path d="M-4,0 L-3,${-H*.55} L3,${-H*.55} L4,0Z" fill="#8a5a3c"/>`;
+ if(d.crown==='palm'){o+=`<path d="M0,${-H*.5} Q2,${-H*.8} 0,${-H}" stroke="#8a5a3c" stroke-width="5" fill="none"/>`+[-70,-35,0,35,70,180].map(a=>`<g transform="translate(0,${-H}) rotate(${a})"><path d="M0,0 Q14,-6 26,6 Q14,-1 0,0Z" fill="${d.leaf}" stroke="${d.leaf}" stroke-width="2"/></g>`).join('');
+  if(ready)o+=[[-5,-H+6],[5,-H+6],[0,-H+10]].map(([x,y])=>d.id==='bananier'?`<path d="M${x-4},${y} q4,10 8,0" stroke="${d.fc}" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="${d.fc}"/>`).join('')}
+ else{o+=[[-12,-H*.62,13],[12,-H*.62,13],[0,-H*.85,16],[-8,-H*.98,10],[8,-H*.98,10]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${d.leaf}" opacity="${i>2?.9:1}"/>`).join('')+`<circle cx="-6" cy="${-H*.9}" r="5" fill="#fff" opacity=".15"/>`;
+  const spots=[[-14,-36],[10,-32],[-2,-48],[14,-50],[-12,-56],[4,-60],[0,-38]];
+  if(d.deco||(d.bloom&&!ready))o+=spots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${d.deco?d.fc:d.bloom}" stroke="#fff" stroke-width=".5"/>`).join('');
+  if(ready&&!d.deco)o+=spots.map(([x,y])=>d.id==='durian'?`<circle cx="${x}" cy="${y}" r="4.4" fill="${d.fc}" stroke="#5f7d1f" stroke-dasharray="1.5 1.5"/>`:d.id==='cerisier'?`<circle cx="${x-1.5}" cy="${y}" r="2.4" fill="${d.fc}"/><circle cx="${x+2}" cy="${y+1}" r="2.4" fill="${d.fc}"/>`:`<circle cx="${x}" cy="${y}" r="3.6" fill="${d.fc}"/>`).join('')}
+ return o+'</g>'}
+function plantG(pl){if(!pl)return mound;const d=PL(pl.id),st=stage(pl);if(st===0)return mound+`<circle cx="0" cy="-4" r="2.8" fill="#c99a5b"/>`;
+ if(st===1)return mound+`<path d="M0,-1 L0,-12" stroke="#4f9a62" stroke-width="2.5"/><path d="M0,-10 q-8,-6 -10,0 q5,3 10,0" fill="#5fae72"/><path d="M0,-12 q8,-6 10,0 q-5,3 -10,0" fill="#5fae72"/>`;
+ if(d.k==='f'){if(st===2)return mound+`<g transform="translate(0,-30)">${stem(30)}<ellipse cx="0" cy="-2" rx="5" ry="8" fill="${d.c}" stroke="#4f9a62" stroke-width="1.5"/></g>`;return mound+flower(d.id,0,-40,1,40)}
+ if(st===2)return mound+tree(d,false,.55);return mound+tree(d,ready(pl),1)}
+const plantIcon=(id,full)=>{const d=PL(id);return d.k==='f'?flowerIcon(id):`<svg viewBox="-36 -74 72 80">${mound}${tree(d,full!==false&&!!d.fr,1)}</svg>`};
+const seedIcon=`<svg viewBox="0 0 22 26"><path d="M3,6 h16 v18 h-16z" fill="#e9c98f" stroke="#a5793f"/><path d="M3,6 l3,-4 h10 l3,4" fill="#d9b06c" stroke="#a5793f"/><circle cx="11" cy="15" r="4" fill="#5fae72"/></svg>`;
+const fertIcon=c=>`<svg viewBox="0 0 22 26"><path d="M4,5 h14 l1,19 h-16z" fill="${c}" stroke="rgba(0,0,0,.25)"/><path d="M8,12 q3,-5 6,0 q-3,5 -6,0" fill="#fff" opacity=".8"/></svg>`;
+const FCOL={simple:'#a77b4f',bio:'#5f8f3a',miracle:'#b86ad9'};
+const coinSVG=`<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e7ad2a"/><circle cx="12" cy="12" r="8" fill="#f6c84c" stroke="#c98d0c" stroke-width="1"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" fill="#8a5d00" font-family="Nunito">$</text></svg>`;
+const spk=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>`;
+const DECSVG={
+ nichoir:`<g><rect x="-1.5" y="-30" width="3" height="30" fill="#8a5a3c"/><path d="M-10,-30 L0,-40 L10,-30Z" fill="#c2563f"/><rect x="-8" y="-30" width="16" height="13" fill="#e9c98f"/><circle cx="0" cy="-24" r="2.5" fill="#5a3412"/></g>`,
+ banc:`<g><rect x="-18" y="-12" width="36" height="4" rx="1" fill="#a26f4a"/><rect x="-18" y="-20" width="36" height="3" rx="1" fill="#a26f4a"/><rect x="-15" y="-8" width="3" height="8" fill="#6d4630"/><rect x="12" y="-8" width="3" height="8" fill="#6d4630"/></g>`,
+ ruche:`<g><path d="M-11,0 Q-13,-20 0,-22 Q13,-20 11,0Z" fill="#f2c14e"/>${[-5,-10,-15].map(y=>`<path d="M-11,${y} Q0,${y-2} 11,${y}" stroke="#c98d0c" fill="none"/>`).join('')}<rect x="-3" y="-5" width="6" height="5" rx="2" fill="#5a3412"/></g>`,
+ bassin:`<g><ellipse cx="0" cy="-3" rx="28" ry="8" fill="#9c8c7a"/><ellipse cx="0" cy="-4" rx="24" ry="6" fill="#7cc3e6"/><ellipse cx="-8" cy="-5" rx="6" ry="1.5" fill="#fff" opacity=".5"/></g>`,
+ fontaine:`<g><ellipse cx="0" cy="-3" rx="20" ry="5" fill="#b8b2aa"/><ellipse cx="0" cy="-4" rx="16" ry="3.5" fill="#8fd0ef"/><rect x="-2.5" y="-24" width="5" height="20" fill="#cfc9c0"/><ellipse cx="0" cy="-24" rx="8" ry="2.5" fill="#cfc9c0"/><path d="M0,-25 q-6,-8 -10,4 M0,-25 q6,-8 10,4" stroke="#8fd0ef" stroke-width="1.6" fill="none"/></g>`,
+ lanternes:`<g><path d="M-170,-150 Q0,-120 170,-150" stroke="#8a5a3c" stroke-width="1" fill="none"/>${Array.from({length:9},(_,i)=>{const x=-150+i*37.5,y=-150+Math.sin(i/8*Math.PI)*28;return `<g transform="translate(${x},${y})"><line y1="0" y2="5" stroke="#8a5a3c"/><rect x="-4" y="5" width="8" height="10" rx="3" fill="${['#f28aad','#f6c21c','#e8577e'][i%3]}"/></g>`}).join('')}</g>`,
+ arche:`<g><path d="M-26,0 L-26,-40 Q0,-70 26,-40 L26,0" stroke="#6d4630" stroke-width="4" fill="none"/>${Array.from({length:11},(_,i)=>{const a=Math.PI*(i/10);return `<circle cx="${-26*Math.cos(a)}" cy="${-40-24*Math.sin(a)}" r="4" fill="${i%2?'#d42f55':'#f39cb7'}"/>`}).join('')}${[-26,26].map(x=>[-10,-22,-32].map(y=>`<circle cx="${x}" cy="${y}" r="3" fill="#4f9a62"/>`).join('')).join('')}</g>`};
+const person=(skin,top,hair,extra='')=>`<g><path d="M-7,0 L-6,-14 Q0,-18 6,-14 L7,0Z" fill="${top}"/><circle cy="-20" r="6" fill="${skin}"/><path d="M-6,-21 Q0,-30 6,-21 Q5,-25 0,-25 Q-5,-25 -6,-21Z" fill="${hair}"/>${extra}</g>`;
+const VISSVG={
+ papillons:`<g class="fly"><path d="M0,0 l-7,-6 l0,10z M0,0 l7,-6 l0,10z" fill="#f28aad"/><path d="M30,-10 l-6,-5 l0,9z M30,-10 l6,-5 l0,9z" fill="#b79ad9"/><path d="M-30,6 l-5,-5 l0,8z M-30,6 l5,-5 l0,8z" fill="#f6c21c"/></g>`,
+ abeilles:`<g class="fly">${[[0,0],[14,-8],[-12,-6]].map(([x,y])=>`<g transform="translate(${x},${y})"><ellipse rx="4" ry="3" fill="#f6c21c"/><path d="M-1,-3 v6 M1.5,-3 v6" stroke="#222" stroke-width="1"/><ellipse cx="-1" cy="-4" rx="2.5" ry="1.6" fill="#fff" opacity=".8"/></g>`).join('')}</g>`,
+ mesange:`<g><ellipse cx="0" cy="0" rx="7" ry="5.5" fill="#f2c14e"/><circle cx="5" cy="-4" r="4" fill="#3b6fb6"/><circle cx="6.5" cy="-4.5" r="1" fill="#fff"/><path d="M9,-4 l3,1 l-3,1z" fill="#333"/><path d="M-6,0 l-6,-3 l1,5z" fill="#3b6fb6"/></g>`,
+ grenouille:`<g><ellipse cx="0" cy="0" rx="8" ry="5" fill="#5fae72"/><circle cx="-4" cy="-5" r="3" fill="#5fae72"/><circle cx="4" cy="-5" r="3" fill="#5fae72"/><circle cx="-4" cy="-5.5" r="1.3" fill="#222"/><circle cx="4" cy="-5.5" r="1.3" fill="#222"/></g>`,
+ herisson:`<g><path d="M-12,0 Q-12,-12 0,-12 Q12,-12 12,0Z" fill="#7a5a3a"/>${Array.from({length:7},(_,i)=>`<path d="M${-10+i*3.3},${-8-((i%2)*2)} l1.6,-5 l1.6,5" fill="#5a3f26"/>`).join('')}<ellipse cx="12" cy="-3" rx="5" ry="3.5" fill="#d9b48a"/><circle cx="16" cy="-3" r="1.2" fill="#222"/></g>`,
+ voisine:person('#f1c6a3','#7e5bb5','#bbbbbb'),
+ touristes:`<g>${person('#f1c6a3','#3b8fd1','#6d4630','<rect x="-3" y="-12" width="7" height="5" rx="1" fill="#333"/>')}<g transform="translate(16,0)">${person('#c98f6a','#e8622a','#222')}</g></g>`,
+ photographe:person('#e8b796','#222','#222','<rect x="2" y="-15" width="10" height="7" rx="1.5" fill="#444"/><circle cx="7" cy="-11.5" r="2" fill="#8fd0ef"/>')};
+
+/* ============ ÉTAT ============ */
+const KEY='jardin-kunthea-v1';
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dParse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=dParse(s);d.setDate(d.getDate()+n);return today(d)};
+const daysBetween=(a,b)=>Math.round((dParse(b)-dParse(a))/864e5);
+const yest=()=>addDays(today(),-1);
+const PL=id=>PLANTS.find(p=>p.id===id);
+const newDay=()=>({d:today(),xp:0,lessons:0,first:0,s2:0,s3:0,boss:0,rev:0,xok:0,wok:0,dok:0,combo:0,cl:[0,0,0]});
+const fresh=()=>({v:2,name:'Kunthea',coins:30,earned:0,xp:0,streak:0,last:'',stars:{},errors:{},sound:true,slow:false,early:{},lessons:0,bkAt:0,lastBackup:'',updated:0,
+ plots:Array(6).fill(null),exp:0,inv:{seeds:{marguerite:1,tulipe:1},fert:{simple:2,bio:0,miracle:0}},dec:{},act:{days:0,last:''},vis:{last:'',seen:{}},day:newDay(),harvests:0,welcome:0,km:true,intro:1});
+function migrate(o){if(!o||typeof o!=='object')return fresh();
+ if(o.v===2){const n=Object.assign(fresh(),o);n.inv=Object.assign(fresh().inv,o.inv||{});n.inv.seeds=Object.assign({},(o.inv||{}).seeds||{});n.inv.fert=Object.assign({simple:0,bio:0,miracle:0},(o.inv||{}).fert||{});n.act=Object.assign({days:0,last:''},o.act||{});n.vis=Object.assign({last:'',seen:{}},o.vis||{});n.dec=o.dec||{};if(!Array.isArray(n.plots)||!n.plots.length)n.plots=Array(6).fill(null);return n}
+ const n=fresh();['name','coins','earned','xp','streak','last','stars','sound','slow','early','lessons','bkAt','lastBackup'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+ const OLDP={poudre:0,nude:10,cerise:15,noir:15,blanc:15,corail:20,lavande:20,menthe:20,nuit:25,bordeaux:25,fuchsia:30,or:45,m_paillettes:40,m_fleur:50,m_coeur:50,m_french:60};
+ const OLDS={baguette:8,croissant:10,crepe:12,madeleine:15,chocolat:15,glace:15,tarte:25,macaron:30,camembert:30,fraisier:35,creme:35,anniv:50};
+ let refund=0;Object.keys(o.own||{}).forEach(k=>refund+=OLDP[k]||0);Object.keys(o.sweets||{}).forEach(k=>refund+=OLDS[k]||0);
+ n.coins=(o.coins||0)+refund;n.refund=refund;
+ const g=(o.garden||[]).filter(id=>PL(id)).slice(0,21);const cap=Math.max(6,Math.ceil(g.length/3)*3);n.plots=Array(cap).fill(null);n.exp=(cap-6)/3;
+ g.forEach((id,i)=>{const d=PL(id);n.plots[i]={id,p:d.need,last:addDays(today(),-2)}});
+ n.welcome=1;n.inv.fert.simple=3;return n}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=migrate(JSON.parse(raw))}catch(e){S=fresh()}
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function day(){if(!S.day||S.day.d!==today())S.day=newDay();return S.day}
+
+/* ============ SON & VOIX ============ */
+let tts=null;(async()=>{try{if(window.claude&&window.claude.use)tts=await window.claude.use('tts')}catch(e){}})();
+const clean=t=>String(t).replace(/\([^)]*\)/g,'').replace(/[«»]/g,'').replace(/[{}]/g,'').replace(/___/g,'…').replace(/\*/g,'').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').trim();
+function webSpeak(t,slow){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.rate=slow?.62:(S.slow?.72:.92);s.speak(u)}catch(e){}}
+function speak(t,slow){t=clean(t);if(!t)return;if(tts){tts.speak(t,{language:'fr',rate:slow?.7:(S.slow?.78:.95)}).catch(()=>webSpeak(t,slow))}else webSpeak(t,slow)}
+let ac=null;
+function fx(kind){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const seq={ok:[[880,.08],[1320,.14]],ko:[[220,.18],[180,.2]],win:[[660,.1],[880,.1],[1100,.1],[1320,.25]],cash:[[1500,.05],[2000,.05],[2600,.18]],tap:[[600,.04]],grow:[[523,.08],[659,.08],[784,.16]]}[kind];let t=ac.currentTime;seq.forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==='ko'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.85})}catch(e){}}
+
+/* ============ OUTILS ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const level=()=>{let i=0;LEVELS.forEach((l,k)=>{if(S.xp>=l[0])i=k});return i};
+const isOpen=u=>today()>=UNITS[u].open||S.early[u];
+const starsHTML=n=>[0,1,2].map(i=>`<span class="${i<n?'':'off'}">★</span>`).join('');
+const usd=n=>'$'+n;
+const K=t=>`<span class="km" lang="km">${t}</span>`;
+const KT=t=>S.km?' · '+t:'';
+const nm1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function pop(t){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=(innerWidth/2-20)+'px';d.style.top='80px';document.body.append(d);setTimeout(()=>d.remove(),1000)}
+function petals(n=36){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#f28aad','#f7bccd','#e8577e','#fff','#f6c21c','#7fcf93'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='petal';p.style.left=Math.random()*100+'vw';p.style.background=cs[i%cs.length];p.style.animationDuration=(1.8+Math.random()*1.6)+'s';p.style.animationDelay=Math.random()*.6+'s';document.body.append(p);setTimeout(()=>p.remove(),4200)}}
+function modal(html,btns){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div>${html}<div class="btns">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}" ${b.dis?'disabled':''}>${b.t}</button>`).join('')}</div></div>`;m.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}const b=e.target.closest('[data-i]');if(b){m.remove();res(+b.dataset.i)}});document.body.append(m)})}
+function addXP(n){const before=level();S.xp+=n;day().xp+=n;const t=today();if(S.last!==t){S.streak=S.last===yest()?S.streak+1:1;S.last=t}return level()>before}
+function gain(n){S.coins+=n;S.earned+=n}
+
+/* ============ LOGIQUE DU JARDIN ============ */
+function stage(pl){const d=PL(pl.id),r=pl.p/d.need;return r>=1?3:r>=.5?2:r>0?1:0}
+const mature=pl=>pl&&pl.p>=PL(pl.id).need;
+function ready(pl){const d=PL(pl.id);return d.k==='t'&&!!d.fr&&mature(pl)&&daysBetween(pl.last,today())>=2}
+function care(pl,n){const d=PL(pl.id);if(pl.p>=d.need)return false;pl.p=Math.min(d.need,pl.p+n);if(pl.p>=d.need){pl.last=addDays(today(),-2);return true}return false}
+function grow(kind,n){const out=[];S.plots.forEach(pl=>{if(pl&&PL(pl.id).k===kind&&care(pl,n))out.push(PL(pl.id).n)});return out}
+function gstats(){let bf=0,at=0,b=0,n=0;S.plots.forEach(pl=>{if(!pl)return;n++;if(mature(pl)){const d=PL(pl.id);b+=d.b;if(d.k==='f')bf++;else at++}});DECOR.forEach(d=>{if(S.dec[d.id])b+=d.b});return {bf,at,b,n,dec:S.dec}}
+const unlocked=()=>{const g=gstats();return VISITORS.filter(v=>v.ok(g))};
+function pending(){const u=unlocked();if(!u.length)return 0;const inc=u.reduce((a,v)=>a+v.inc,0);const days=S.vis.last?Math.min(3,daysBetween(S.vis.last,today())):1;return Math.max(0,days)*inc}
+const vsay=v=>v.id==='voisine'?DUPONT[hash(today())%DUPONT.length]:v.say;
+async function checkNewVisitors(){for(const v of unlocked()){if(!S.vis.seen[v.id]){S.vis.seen[v.id]=1;if(!S.vis.last)S.vis.last=yest();save();fx('win');await modal(`<div class="mpic"><svg viewBox="-40 -40 80 50">${VISSVG[v.id]}</svg></div><h2>Nouveau visiteur !</h2><p>${esc(nm1(v.n))} arrive dans ton jardin.<br>+${usd(v.inc)} chaque jour.${K('ភ្ញៀវថ្មីមកដល់! ទុកលុយឲ្យអ្នករាល់ថ្ងៃ។')}</p><p style="color:var(--rose)" data-say="${esc(vsay(v))}">« ${esc(vsay(v))} »</p>`,[{t:'Bienvenue !'+K('សូមស្វាគមន៍!'),c:'green'}])}}}
+function quests(){const h=hash(today()),used=new Set();return TIERS.map(([k],i)=>{const L=QUESTS[k];let j=(h>>(i*4))%L.length,n=0;while(used.has(L[j].k)&&n<L.length){j=(j+1)%L.length;n++}used.add(L[j].k);return L[j]})}
+
+/* ============ RENDU ============ */
+let tab='home',shopTab='graines',lessonOn=false;
+function top(){const st=S.last===today()||S.last===yest()?S.streak:0;$('#top').innerHTML=`<span class="chip money">${coinSVG}${S.coins}</span><span class="chip fire">🔥 ${st}</span><span class="chip lv">Niv. ${level()+1} · ${LEVELS[level()][1]}</span>`}
+function questsHTML(){const D=day();return quests().map((q,i)=>{const [,lab,col,cash,item,lk]=TIERS[i];const v=Math.min(q.g,D[q.k]||0),done=v>=q.g,cl=D.cl[i];const rw=`${usd(cash)} + ${item==='simple'?'un sac d’engrais':item==='bio'?'du compost bio':'une graine rare'}`;
+ return `<div class="quest"><div class="tier" style="background:${col}">${lab}${K(lk)}</div><b>${esc(q.t)}${K(q.km)}</b><div style="display:flex;gap:10px;align-items:center"><div class="bar"><i style="width:${v/q.g*100}%"></i></div><small>${v}/${q.g}</small></div><div>${cl?`<span class="done">✓ Récompense récupérée${K('បានទទួលរង្វាន់ហើយ')}</span>`:done?`<button class="btn gold small" data-act="claim" data-i="${i}">Récupérer ${esc(rw)}${K('ទទួលរង្វាន់')}</button>`:`<small>Récompense : ${esc(rw)}${K('រង្វាន់')}</small>`}</div></div>`}).join('')}
+function home(){const pend=pending(),rd=S.plots.filter(p=>p&&ready(p)).length;let h=`<div class="hello"><h1>Bonjour ${esc(S.name)} !</h1><p>${S.lessons?`${S.lessons} leçons terminées · ${usd(S.earned)} gagnés au total`:'Chaque leçon fait pousser ton jardin.'}</p></div>`;
+ if(pend||rd)h+=`<div class="banner"><div>🌿 ${[rd?`${rd} récolte${rd>1?'s':''} prête${rd>1?'s':''}`:'',pend?`${usd(pend)} laissés par tes visiteurs`:''].filter(Boolean).join(' · ')}</div><button class="btn green small" data-act="tab" data-tab="garden">Au jardin${K('ទៅសួនច្បារ')}</button></div>`;
+ h+=`<h2 class="sec">Défis du jour${K('បេសកកម្មប្រចាំថ្ងៃ')}</h2>${questsHTML()}`;
+ UNITS.forEach((u,ui)=>{const done=u.L.filter((_,li)=>S.stars[ui+'.'+li]).length;h+=`<div class="unit" style="background:linear-gradient(135deg,${u.col},color-mix(in srgb,${u.col} 70%,#3a1530))"><svg class="deco" viewBox="-30 -34 60 80">${flower(u.fl,0,-6,1.1,30)}</svg><p>${u.s} · ${ui<2?'A2.1':'A2.2'}</p><h2>${u.t}</h2><div class="prog"><div class="bar"><i style="width:${done/u.L.length*100}%"></i></div>${done}/${u.L.length}</div></div>`;
+  if(!isOpen(ui)){h+=`<div class="lock">🔒 Cette unité s’ouvre le lundi 11 janvier 2027, avec ton cours A2.2.${K('មេរៀននេះនឹងបើកនៅថ្ងៃចន្ទ ទី១១ ខែមករា ឆ្នាំ២០២៧')}<button class="link" data-act="early" data-u="${ui}">Ouvrir en avance</button></div>`;return}
+  h+='<div class="path">';u.L.forEach((l,li)=>{const st=S.stars[ui+'.'+li]||0,off=[0,60,80,40,-40,-80,-50][li%7];h+=`<div class="node ${st?'done':''}" style="transform:translateX(${off}px)"><button data-act="start" data-u="${ui}" data-l="${li}" aria-label="${esc(l.t)}">${st?flowerIcon(u.fl):bud}</button><div class="lbl">${l.t}</div><div class="k">${l.k}</div><div class="stars">${starsHTML(st)}</div></div>`});
+  const bs=S.stars[ui+'.b']||0;h+=`<div class="node boss ${bs?'done':''}"><button data-act="boss" data-u="${ui}" aria-label="Grand défi">${bs?`<svg viewBox="-30 -34 60 80">${flower(u.fl,-9,-2,.8,30)}${flower(u.fl,9,-2,.8,30)}${flower(u.fl,0,-10,.9,36)}</svg>`:'<span style="font-size:40px">👑</span>'}</button><div class="lbl">L’essentiel · Grand défi${K('ការប្រកួតធំ')}</div><div class="k">15 questions · gains ×2 · graine rare</div><div class="stars">${starsHTML(bs)}</div></div></div>`});
+ return h}
+function sceneSVG(){const night=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const C=S.plots.length,per=Math.ceil(C/3);let o=`<svg viewBox="0 0 360 240" role="img" aria-label="Le jardin de ${esc(S.name)}">`;
+ o+=night?Array.from({length:18},(_,i)=>`<circle cx="${(i*73)%360}" cy="${(i*37)%80+8}" r="${i%3?1:1.6}" fill="#fff" opacity=".7"/>`).join('')+'<circle cx="320" cy="32" r="14" fill="#fbe7b0"/><circle cx="327" cy="27" r="12" fill="#2a1636"/>':'<circle cx="320" cy="34" r="18" fill="#ffd36b" opacity=".9"/><circle cx="320" cy="34" r="28" fill="#ffd36b" opacity=".2"/>';
+ o+=`<path d="M0,120 Q90,96 180,112 T360,104 V240 H0Z" fill="${night?'#2e4a35':'#bfe3c4'}"/><path d="M0,150 Q120,128 240,146 T360,140 V240 H0Z" fill="${night?'#25402c':'#9fd3a8'}"/><path d="M0,190 Q180,172 360,188 V240 H0Z" fill="${night?'#1d3323':'#7fc08b'}"/>`;
+ if(S.dec.lanternes)o+=`<g transform="translate(180,160)">${DECSVG.lanternes}</g>`;
+ if(S.dec.arche)o+=`<g transform="translate(180,140)">${DECSVG.arche}</g>`;
+ if(S.dec.fontaine)o+=`<g transform="translate(250,150)">${DECSVG.fontaine}</g>`;
+ if(S.dec.nichoir)o+=`<g transform="translate(336,150)">${DECSVG.nichoir}</g>`;
+ const pos=i=>{const r=i%3,c=Math.floor(i/3);return [24+(c+.5)*(312/per)+(r===1?12:0),[158,190,222][r],[.62,.8,1][r]]};
+ [0,1,2].forEach(r=>S.plots.forEach((pl,i)=>{if(i%3!==r)return;const [x,y,s]=pos(i);o+=`<g transform="translate(${x},${y}) scale(${s})">${plantG(pl)}</g>`}));
+ if(S.dec.banc)o+=`<g transform="translate(46,170)">${DECSVG.banc}</g>`;
+ if(S.dec.ruche)o+=`<g transform="translate(16,214)">${DECSVG.ruche}</g>`;
+ if(S.dec.bassin)o+=`<g transform="translate(300,232)">${DECSVG.bassin}</g>`;
+ const u=unlocked().map(v=>v.id),V={papillons:[120,118],abeilles:[40,190],mesange:[336,116],grenouille:[292,226],herisson:[80,232],voisine:[46,166],touristes:[236,166],photographe:[200,232]};
+ u.forEach(id=>{const [x,y]=V[id];o+=`<g transform="translate(${x},${y})">${VISSVG[id]}</g>`});
+ o+=`<g transform="translate(26,128)"><rect x="-2" y="0" width="4" height="22" fill="#8a5a3c"/><rect x="-24" y="-16" width="48" height="18" rx="4" fill="#fff6e8" stroke="#8a5a3c"/><text x="0" y="-3" text-anchor="middle" font-size="9" font-weight="900" fill="#8a4a5c" font-family="Nunito">${esc(S.name)}</text></g>`;
+ return o+'</svg>'}
+function plotHTML(pl,i){if(!pl)return `<button class="plot empty" data-act="plot" data-i="${i}"><svg viewBox="-36 -74 72 80">${mound}<path d="M-4,-14 h8 M0,-18 v8" stroke="#a26f4a" stroke-width="2"/></svg>Planter${K('ដាំ')}</button>`;
+ const d=PL(pl.id),st=stage(pl),rd=ready(pl);let s;
+ if(!mature(pl))s=`${(d.k==='f'?['Graine','Pousse','Bouton']:['Graine','Pousse','Jeune arbre'])[st]} · ${pl.p}/${d.need} ${d.k==='f'?'leçons':'jours'}`;
+ else if(d.k==='f')s='Épanouie ✿';else if(d.deco)s='Arbre adulte';else s=rd?`Récolte prête : +${usd(d.fp)}`:`Récolte dans ${2-daysBetween(pl.last,today())} j`;
+ return `<button class="plot ${rd?'ready':''}" data-act="plot" data-i="${i}"><svg viewBox="-36 -74 72 80">${plantG(pl)}</svg><b>${esc(nm1(d.n))}</b><small>${esc(s)}</small>${mature(pl)?'':`<div class="bar green"><i style="width:${pl.p/d.need*100}%"></i></div>`}</button>`}
+function garden(){const g=gstats(),pend=pending(),u=unlocked(),next=VISITORS.find(v=>!v.ok(g));let h=`<h1 class="page">Mon jardin</h1><p class="intro">Les fleurs poussent avec tes leçons. Les arbres poussent avec tes jours de travail.${K('ផ្កាដុះតាមមេរៀនដែលអ្នករៀន។ ដើមឈើដុះតាមថ្ងៃដែលអ្នករៀន។')}</p>
+ <div class="scene" style="margin-top:12px">${sceneSVG()}</div><div class="stats"><span>✿ ${g.b} points de beauté${K('ពិន្ទុសម្រស់')}</span><span>${g.bf} fleur${g.bf>1?'s':''} épanouie${g.bf>1?'s':''}</span><span>${g.at} arbre${g.at>1?'s':''} adulte${g.at>1?'s':''}</span><span>${S.act.days} jour${S.act.days>1?'s':''} de travail</span></div>
+ <h2 class="sec">Parcelles${K('កន្លែងដាំ — ចុចដើម្បីដាំ ឬថែទាំ')}</h2><div class="plots">${S.plots.map(plotHTML).join('')}</div>${S.exp<EXPAND.length?`<button class="btn ghost" style="margin-top:12px" data-act="expand">Agrandir le jardin (+3 parcelles) · ${usd(EXPAND[S.exp])}${K('ពង្រីកសួនច្បារ')}</button>`:''}
+ <h2 class="sec">Visiteurs${K('ភ្ញៀវមកលេងសួន ហើយទុកលុយឲ្យអ្នករាល់ថ្ងៃ')}</h2><div class="card">${u.map(v=>`<div class="vis"><div class="ic"><svg viewBox="-24 -30 48 36">${VISSVG[v.id]}</svg></div><div><b>${esc(nm1(v.n))} · +${usd(v.inc)}/jour</b><small data-act="say" data-s="${esc(vsay(v))}" style="cursor:pointer">🔊 « ${esc(vsay(v))} »</small></div></div>`).join('')||'<p class="intro" style="margin:0">Pas encore de visiteurs. Fais fleurir ton jardin !</p>'}
+ ${next?`<div class="vis locked"><div class="ic"><svg viewBox="-24 -30 48 36">${VISSVG[next.id]}</svg></div><div><b>Prochain : ${esc(next.n)}</b><small>Il faut ${esc(next.req)}.${K('លក្ខខណ្ឌដើម្បីឲ្យភ្ញៀវថ្មីមក')}</small></div></div>`:''}
+ ${pend?`<button class="btn gold" style="margin-top:10px" data-act="collect">Récupérer ${usd(pend)}${K('ប្រមូលលុយ')}</button>`:u.length?'<p class="intro" style="margin:8px 0 0;font-size:14px">Tes visiteurs reviennent demain.</p>':''}</div>
+ <h2 class="sec">Ma remise${K('ឃ្លាំងរបស់ខ្ញុំ (គ្រាប់ពូជ និងជី)')}</h2><div class="inv">${Object.entries(S.inv.seeds).filter(([,n])=>n>0).map(([id,n])=>`<span>${seedIcon}${esc(PL(id).n)} × ${n}</span>`).join('')}${FERT.filter(f=>S.inv.fert[f.id]>0).map(f=>`<span>${fertIcon(FCOL[f.id])}${esc(f.n)} × ${S.inv.fert[f.id]}</span>`).join('')}</div>
+ ${Object.values(S.inv.seeds).some(n=>n>0)||FERT.some(f=>S.inv.fert[f.id]>0)?'':'<p class="intro">Ta remise est vide. Achète des graines et de l’engrais à la boutique.</p>'}`;return h}
+function shop(){const t=shopTab;let h=`<h1 class="page">La boutique</h1><p class="intro">Touche une image pour entendre son nom en français.${K('ចុចលើរូបភាព ដើម្បីស្ដាប់ឈ្មោះជាភាសាបារាំង')}</p><p class="intro" style="font-size:13px">${K('Fleur = ផ្កា · Arbre = ដើមឈើ · leçon = មេរៀន · jour = ថ្ងៃ · récolte = ផល · beauté = សម្រស់')}</p><div class="tabs">${[['graines','Graines','គ្រាប់ពូជ'],['engrais','Engrais','ជី'],['decor','Décor','គ្រឿងតុបតែង']].map(([k,n,km])=>`<button class="${t===k?'on':''}" data-act="stab" data-t="${k}">${n}${K(km)}</button>`).join('')}</div><div class="grid">`;
+ const card=(pic,name,info,price,act,id,dis,own)=>`<div class="item"><button class="pic" data-act="say" data-s="${esc(name)}" aria-label="Écouter">${pic}</button><div class="nm">${esc(nm1(name))}</div><div class="info">${info}</div>${own?`<div class="own">${own}</div>`:''}<button class="btn ${S.coins>=price&&!dis?'gold':'ghost'}" data-act="${act}" data-id="${id}" ${dis?'disabled':''}>${dis||usd(price)}</button></div>`;
+ if(t==='graines')PLANTS.filter(p=>!p.rare).forEach(p=>{const info=p.k==='f'?`Fleur · ${p.need} leçon${p.need>1?'s':''} · beauté ${p.b}`:`Arbre · ${p.need} jours${p.fr?` · récolte ${usd(p.fp)} tous les 2 jours`:''} · beauté ${p.b}`;const n=S.inv.seeds[p.id]||0;h+=card(plantIcon(p.id),p.n,esc(info),p.p,'buyS',p.id,p.req&&!S.dec[p.req]?'Il faut un bassin':'',n?`Dans ta remise : ${n}`:'')});
+ if(t==='engrais')FERT.forEach(f=>h+=card(`<svg viewBox="-4 -4 30 34" style="width:60px;height:60px">${fertIcon(FCOL[f.id]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`,f.n,esc(f.d)+K(f.km),f.p,'buyF',f.id,'',S.inv.fert[f.id]?`Dans ta remise : ${S.inv.fert[f.id]}`:''));
+ if(t==='decor')DECOR.forEach(d=>h+=card((d.id==='lanternes'?`<svg viewBox="-170 -165 340 60">${DECSVG.lanternes}</svg>`:`<svg viewBox="-34 -48 68 54">${DECSVG[d.id]}</svg>`),d.n,esc(`${d.d} · beauté ${d.b}`),d.p,'buyD',d.id,S.dec[d.id]?'Installé ✓':'',''));
+ return h+'</div>'}
+function review(){const n=Object.keys(S.errors).length;return `<h1 class="page">Révision</h1><p class="intro">Les questions que tu as ratées reviennent ici. Réponds juste deux fois pour les faire disparaître.${K('សំណួរដែលអ្នកឆ្លើយខុស នឹងត្រឡប់មកវិញនៅទីនេះ។ ឆ្លើយត្រូវពីរដង ដើម្បីលុបវាចេញ។')}</p>
+ <div class="card" style="text-align:center"><div style="font-size:56px;font-family:'Playfair Display',serif;font-weight:700">${n}</div><p style="font-weight:800;margin:0 0 14px">${n?'question'+(n>1?'s':'')+' à revoir':'Aucune erreur à revoir. Bravo !'}</p>${n?`<button class="btn" data-act="review">Réviser · gains ×2${K('រំលឹកមេរៀន · លុយ ×២')}</button>`:''}</div>
+ <div class="card"><b>Entraînement libre</b><p class="intro" style="margin-bottom:12px">12 questions au hasard dans les unités ouvertes.</p><button class="btn ghost" data-act="mix">Mélange surprise${K('លាយមេរៀនចៃដន្យ')}</button></div>
+ <div class="card"><b>Spécial dictées</b><p class="intro" style="margin-bottom:12px">8 dictées et textes à trous à écrire.</p><button class="btn ghost" data-act="mixw">Je m’entraîne à écrire${K('ហាត់សរសេរ')}</button></div>`}
+function me(){const tot=UNITS.reduce((a,u)=>a+u.L.length,0),done=Object.keys(S.stars).filter(k=>!k.endsWith('.b')).length;const nx=LEVELS[level()+1];return `<h1 class="page">${esc(S.name)}</h1><p class="intro">Niveau ${level()+1} · ${LEVELS[level()][1]}${nx?` — encore ${nx[0]-S.xp} XP pour « ${nx[1]} »`:''}</p>
+ <div class="tally"><div><b>${S.xp}</b><small>XP</small></div><div><b>${done}/${tot}</b><small>leçons</small></div><div><b>${usd(S.earned)}</b><small>gagnés</small></div></div>
+ <div class="card"><div class="row"><span>Effets sonores${K('សំឡេង')}</span><button class="toggle ${S.sound?'on':''}" data-act="tg" data-k="sound" aria-label="Sons"></button></div><div class="row"><span>Voix plus lente${K('សំឡេងនិយាយយឺត')}</span><button class="toggle ${S.slow?'on':''}" data-act="tg" data-k="slow" aria-label="Voix lente"></button></div><div class="row"><span>Aide en khmer<span class="kmalways" lang="km">ជំនួយជាភាសាខ្មែរ</span></span><button class="toggle ${S.km?'on':''}" data-act="tg" data-k="km" aria-label="Aide en khmer"></button></div><div class="row"><label for="nm">Prénom</label><input id="nm" class="inp" style="max-width:180px;padding:8px 12px" value="${esc(S.name)}"></div></div>
+ <div class="card"><b>Ma sauvegarde</b><p class="intro" style="font-size:14px;margin-bottom:12px">Copie ton code et envoie-le à Thibault. Si ton téléphone change, colle-le ici pour tout retrouver.${K('ចម្លងលេខកូដ ហើយផ្ញើទៅ Thibault។ បើប្ដូរទូរស័ព្ទ បិទភ្ជាប់លេខកូដនៅទីនេះ ដើម្បីយកការលេងរបស់អ្នកមកវិញ។')}${S.lastBackup?` Dernière copie : ${esc(S.lastBackup)}.`:''}</p><div style="display:grid;gap:10px"><button class="btn" data-act="bk">Copier mon code de sauvegarde${K('ចម្លងលេខកូដរក្សាទុក')}</button><button class="btn ghost" data-act="rs">Restaurer une sauvegarde${K('យកការរក្សាទុកមកវិញ')}</button></div><div id="bkbox"></div></div>
+ <div class="card"><b>Réinitialiser la partie</b><p class="intro" style="font-size:14px;margin-bottom:12px">Efface tout : dollars, jardin, étoiles, défis. La partie recommence au début.${K('លុបទាំងអស់ ហើយចាប់ផ្ដើមលេងឡើងវិញ')}</p><button class="btn bad" data-act="reset">Réinitialiser la partie${K('ចាប់ផ្ដើមឡើងវិញ')}</button></div>
+ <p class="intro" style="font-size:13px">La progression est enregistrée sur ce téléphone. Pense au code de sauvegarde !</p>`}
+function render(){top();document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));$('#view').innerHTML={home,garden,shop,review,me}[tab]();if(tab==='me'){const i=$('#nm');i.addEventListener('change',()=>{S.name=i.value.trim()||'Kunthea';save();top()})}}
+
+/* ============ LEÇON ============ */
+let R=null,lastInp=null;
+function itemsOf(ui,li){return UNITS[ui].L[li].I.map((it,ii)=>({...it,key:ui+'.'+li+'.'+ii}))}
+function byKey(k){const [u,l,i]=k.split('.').map(Number);const L=UNITS[u]&&UNITS[u].L[l];return L&&L.I[i]?{...L.I[i],key:k}:null}
+const kindOf=it=>it.ctx?'r':it.t;
+function pick(pool,n){const by={};shuf(pool).forEach(it=>{(by[kindOf(it)]=by[kindOf(it)]||[]).push(it)});const out=[];['x','w','d','e','s','r'].forEach(k=>{if(by[k]&&by[k].length&&out.length<n)out.push(by[k].shift())});const rest=shuf(Object.values(by).flat());while(out.length<n&&rest.length)out.push(rest.shift());return shuf(out)}
+function open(mode,ui,li){let pool,n=12,title,rule='';
+ if(mode==='lesson'){pool=itemsOf(ui,li);title=UNITS[ui].L[li].t;rule=UNITS[ui].L[li].r}
+ if(mode==='boss'){pool=UNITS[ui].L.flatMap((_,l)=>itemsOf(ui,l));n=15;title='L’essentiel · '+UNITS[ui].t}
+ if(mode==='review'){pool=Object.keys(S.errors).map(byKey).filter(Boolean);title='Révision'}
+ if(mode==='mix'){pool=UNITS.flatMap((u,u2)=>isOpen(u2)?u.L.flatMap((_,l)=>itemsOf(u2,l)):[]);title='Mélange surprise'}
+ if(mode==='mixw'){pool=UNITS.flatMap((u,u2)=>isOpen(u2)?u.L.flatMap((_,l)=>itemsOf(u2,l)):[]).filter(it=>it.t==='d'||it.t==='w');n=8;title='Je m’entraîne à écrire'}
+ const q=mode==='review'?shuf(pool).slice(0,10):mode==='mixw'?shuf(pool).slice(0,n):pick(pool,n);
+ R={mode,ui,li,title,q,i:0,n:q.length,first:0,combo:0,coins:0,missed:new Set(),requeued:new Set()};lessonOn=true;
+ const box=document.createElement('div');box.className='lesson';box.id='lesson';document.body.append(box);$('#nav').classList.add('hide');
+ if(rule){box.innerHTML=`<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div style="flex:1;font-weight:900">Le petit rappel${K('រំលឹកមេរៀនខ្លី')}</div></div><div class="ex"><div class="rule">${rule}</div></div><div class="foot"><div><button class="btn" data-act="go">C’est parti !${K('ចាប់ផ្ដើម!')}</button></div></div>`}else show()}
+function head(){return `<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div class="bar"><i style="width:${R.i/R.q.length*100}%"></i></div><div class="combo">${R.combo>=2?'🔥'+R.combo:''}</div></div>`}
+const blanks=txt=>[...txt.matchAll(/\{([^}]*)\}/g)].map(m=>m[1].split('|'));
+const fillTxt=txt=>txt.replace(/\{([^}]*)\}/g,(_,a)=>a.split('|')[0]);
+const eTok=it=>it.txt.split(' ');
+const eFix=it=>eTok(it).map(t=>/\*.+\*/.test(t)?t.replace(/\*.+\*/,it.fix):t).join(' ');
+function sayOf(it){if(it.s)return it.s;if(it.t==='g')return it.q.split('→').pop().replace('___',it.a);if(it.t==='t')return it.a[0];if(it.t==='p'||it.t==='s')return '';if(it.t==='x'||it.t==='w')return fillTxt(it.txt).replace(/\([^)]*\)/g,'');if(it.t==='e')return eFix(it);return it.a}
+const ACC=`<div class="accents">${'é è ê à â ç ù û ô î ï œ ’'.split(' ').map(a=>`<button data-act="acc" data-a="${a}">${a}</button>`).join('')}</div>`;
+function show(){const it=R.q[R.i],box=$('#lesson');lastInp=null;
+ const KK={c:it.ctx?'អាន ហើយឆ្លើយ':'ជ្រើសរើសចម្លើយត្រឹមត្រូវ',g:'ជ្រើសពាក្យដើម្បីបំពេញប្រយោគ',o:'រៀបពាក្យតាមលំដាប់ត្រឹមត្រូវ',p:'ផ្គូផ្គងពាក្យជាគូៗ',l:'ស្ដាប់ ហើយជ្រើសរើស',t:'សរសេរចម្លើយ',x:'បំពេញចន្លោះ៖ ចុចលើលេខ រួចចុចលើពាក្យ',w:'បំពេញចន្លោះ៖ សរសេរពាក្យ',d:'ស្ដាប់ ហើយសរសេរប្រយោគ',e:'ចុចលើពាក្យដែលខុស',s:'ចុចលើពាក្យ រួចចុចលើប្រអប់ត្រឹមត្រូវ'};const kinds={c:it.ctx?'Lis et réponds':'Choisis la bonne réponse',g:'Complète la phrase',o:'Remets les mots dans l’ordre',p:it.q,l:'Écoute et choisis',t:'Écris la réponse',x:'Texte à trous : touche les mots',w:'Texte à trous : écris les mots',d:'Dictée : écoute et écris',e:'Trouve l’erreur',s:it.q};let b='',check=false;
+ if(it.t==='c'||it.t==='g'){const q=it.t==='g'?esc(it.q).replace('___','<span class="gap">&nbsp;?&nbsp;</span>'):esc(it.q);b=`${it.ctx?`<div class="ctx">${esc(it.ctx)}</div>`:''}<p class="prompt">${q}</p><div class="opts">${shuf([it.a,...it.o]).map(o=>`<button class="opt" data-act="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+ if(it.t==='l'){b=`<button class="say big" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button><button class="slowbtn" data-act="sayslow" data-s="${esc(it.a)}">🐢 Plus lentement${K('យឺតៗ')}</button><div class="opts">${shuf([it.a,...it.o]).map(o=>`<button class="opt" data-act="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;setTimeout(()=>speak(it.a),350)}
+ if(it.t==='o'){R.tiles=shuf(it.a.split(' ')).map((w,k)=>({w,k}));R.ans=[];check=true;b=`<p class="prompt"><button class="say" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button>Écoute, puis construis la phrase.</p><div class="ans" id="ans"></div><div class="bank" id="bank">${R.tiles.map(t=>`<button class="tile" data-act="tile" data-k="${t.k}">${esc(t.w)}</button>`).join('')}</div>`}
+ if(it.t==='p'){const ps=it.p.slice(0,5);R.pairs={ps,sel:null,left:0,miss:0};b=`<div class="pairs"><div>${ps.map((p,k)=>`<button class="opt" data-act="pl" data-k="${k}">${esc(p[0])}</button>`).join('')}</div><div>${shuf(ps.map((p,k)=>[p[1],k])).map(([t,k])=>`<button class="opt" data-act="pr" data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`}
+ if(it.t==='t'){check=true;b=`<p class="prompt">${esc(it.q)}</p><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse">${ACC}`}
+ if(it.t==='d'){check=true;b=`<button class="say big" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button><button class="slowbtn" data-act="sayslow" data-s="${esc(it.a)}">🐢 Plus lentement${K('យឺតៗ')}</button><textarea class="inp" id="ti" rows="3" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris la phrase que tu entends"></textarea>${ACC}`;setTimeout(()=>speak(it.a),350)}
+ if(it.t==='x'){const bl=blanks(it.txt);R.cz={bl,fill:bl.map(()=>null),sel:0,bank:shuf([...bl.map(b=>b[0]),...it.extra]).map((w,k)=>({w,k}))};check=true;b=`<div class="text" id="ctext"></div><div class="bank" id="bank" style="margin-top:16px"></div>`}
+ if(it.t==='w'){check=true;let k=0;const parts=esc(it.txt).replace(/\{([^}]*)\}/g,(_,a)=>{const w=Math.max(4,a.split('|')[0].length+1);return `<input class="winp" data-w="${k++}" style="width:${w*.62+1.4}em" autocomplete="off" autocapitalize="off" spellcheck="false">`});b=`<div class="text">${parts}</div>${ACC}`}
+ if(it.t==='e'){b=`<p class="prompt">Touche le mot qui contient une erreur.</p><div class="bank">${eTok(it).map((t,k)=>`<button class="tile" data-act="etap" data-k="${k}">${esc(t.replace(/\*/g,''))}</button>`).join('')}</div>`}
+ if(it.t==='s'){R.sort={sel:null,miss:0,left:it.items.length};b=`<div class="bank" id="sbank">${shuf(it.items.map((x,k)=>[x[0],k])).map(([w,k])=>`<button class="tile" data-act="schip" data-k="${k}">${esc(w)}</button>`).join('')}</div><div class="sortbox">${it.cats.map((c,ci)=>`<button class="box" data-act="sbox" data-c="${ci}"><h4>${esc(c)}</h4><div class="chips" id="sb${ci}"></div></button>`).join('')}</div>`}
+ box.innerHTML=head()+`<div class="ex"><div class="kind">${esc(kinds[it.t])}${K(KK[it.t])}</div>${b}</div><div class="foot" id="foot"><div>${check?`<button class="btn" data-act="check" id="chk" disabled>Vérifier${K('ពិនិត្យ')}</button>`:`<button class="btn ghost" data-act="skip">Je ne sais pas${K('ខ្ញុំមិនដឹងទេ')}</button>`}</div></div>`;
+ if(it.t==='x')drawCloze();
+ if(it.t==='t'||it.t==='d'){const i=$('#ti');lastInp=i;i.addEventListener('input',()=>$('#chk').disabled=!i.value.trim());if(it.t==='t')i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();e.preventDefault();if(i.value.trim()&&!i.disabled)check()}});if(it.t==='t')i.focus()}
+ if(it.t==='w'){const ins=[...document.querySelectorAll('.winp')];const upd=()=>$('#chk').disabled=ins.some(x=>!x.value.trim());ins.forEach((x,k)=>{x.addEventListener('focus',()=>lastInp=x);x.addEventListener('input',upd);x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(ins[k+1])ins[k+1].focus();else if(!$('#chk').disabled)check()}})});lastInp=ins[0]}}
+function drawCloze(done){const it=R.q[R.i],C=R.cz;let k=0;$('#ctext').innerHTML=esc(it.txt).replace(/\{([^}]*)\}/g,()=>{const i=k++,f=C.fill[i];const w=f===null?'':C.bank[f].w;if(done){const ok=norm(w)===norm(C.bl[i][0]);return `<span class="blank ${ok?'ok':'ko'}">${ok?esc(w):`<s>${esc(w)}</s>${esc(C.bl[i][0])}`}</span>`}return `<button class="blank ${f!==null?'fill':''} ${C.sel===i?'cur':''}" data-act="cblank" data-k="${i}">${f!==null?esc(w):(i+1)}</button>`});
+ if(!done)$('#bank').innerHTML=C.bank.map(t=>`<button class="tile ${C.fill.includes(t.k)?'used':''}" data-act="cword" data-k="${t.k}">${esc(t.w)}</button>`).join('');else $('#bank').innerHTML='';
+ const c=$('#chk');if(c)c.disabled=C.fill.includes(null)}
+const norm=s=>String(s).toLowerCase().replace(/['’]/g,'’').replace(/\s+/g,' ').replace(/[.!?\s]+$/,'').trim();
+const normD=s=>String(s).toLowerCase().replace(/['’]/g,'’').replace(/[.,!?;:«»"—–-]/g,' ').replace(/\s*’\s*/g,'’').replace(/\s+/g,' ').trim();
+const noAcc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function check(val){const it=R.q[R.i];let ok=false,note='';
+ if(it.t==='c'||it.t==='g'||it.t==='l'){ok=val===it.a;document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.v===it.a)b.classList.add('ok');else if(b.dataset.v===val)b.classList.add('ko')})}
+ if(it.t==='o'){ok=R.ans.map(k=>R.tiles.find(t=>t.k===k).w).join(' ')===it.a}
+ if(it.t==='t'){const v=norm($('#ti').value);ok=it.a.some(a=>norm(a)===v);if(!ok&&it.a.some(a=>noAcc(norm(a))===noAcc(v))){ok=true;note='Attention aux accents : '+it.a[0]}$('#ti').disabled=true}
+ if(it.t==='d'){const v=normD($('#ti').value),a=normD(it.a);ok=v===a;if(!ok&&noAcc(v)===noAcc(a)){ok=true;note='Attention aux accents : '+it.a}$('#ti').disabled=true;if(ok)day().dok++}
+ if(it.t==='p'){ok=R.pairs.miss===0}
+ if(it.t==='s'){ok=R.sort.miss===0}
+ if(it.t==='e'){const k=+val,good=eTok(it).findIndex(t=>/\*.+\*/.test(t));ok=k===good;document.querySelectorAll('[data-act=etap]').forEach((b,i)=>{b.disabled=true;if(i===good)b.classList.add('ok');else if(i===k)b.classList.add('ko')})}
+ if(it.t==='x'){const C=R.cz;ok=C.bl.every((b,i)=>norm(C.bank[C.fill[i]].w)===norm(b[0]));drawCloze(true);if(ok)day().xok++}
+ if(it.t==='w'){let acc=false;ok=true;document.querySelectorAll('.winp').forEach(x=>{const al=blanks(it.txt)[+x.dataset.w],v=norm(x.value);let g=al.some(a=>norm(a)===v);if(!g&&al.some(a=>noAcc(norm(a))===noAcc(v))){g=true;acc=true}x.disabled=true;x.classList.add(g?'ok':'ko');if(!g){ok=false;const s=document.createElement('span');s.className='fix';s.textContent=al[0];x.after(s)}});if(acc&&ok)note='Attention aux accents !';if(ok)day().wok++}
+ feedback(ok,note)}
+function feedback(ok,note){const it=R.q[R.i];let extra='';
+ if(ok){if(!R.requeued.has(it.key)){R.first++;day().first++;R.combo++;let c=2;if(['x','w','d'].includes(it.t))c=4;if(R.combo%5===0){c+=5;extra=` · ${R.combo} d’affilée ! +$5`}if(['boss','review'].includes(R.mode))c*=2;R.coins+=c;pop('+$'+c)}else R.combo++;
+  const D=day();D.combo=Math.max(D.combo,R.combo);fx('ok');if(R.mode==='review'&&S.errors[it.key]){S.errors[it.key]--;if(S.errors[it.key]<=0)delete S.errors[it.key]}}
+ else{fx('ko');R.combo=0;R.missed.add(it.key);S.errors[it.key]=2;if(!['p','s'].includes(it.t)&&!R.requeued.has(it.key)){R.requeued.add(it.key);R.q.push(it)}const ex=$('.ex');ex&&ex.classList.add('shake')}
+ const sy=sayOf(it);let ans='';
+ if(!ok){if('cglo'.includes(it.t))ans=it.a;if(it.t==='t')ans=it.a[0];if(it.t==='d')ans=it.a;if(it.t==='e')ans=eFix(it);if(it.t==='x'||it.t==='w')ans=fillTxt(it.txt)}
+ const f=$('#foot');f.className='foot '+(ok?'good':'bad');
+ f.innerHTML=`<div><div class="fbt">${sy?`<button class="say" data-act="say" data-s="${esc(sy)}" aria-label="Écouter">${spk}</button>`:''}<div><h3>${ok?PRAISE[Math.random()*PRAISE.length|0]+esc(extra):'Presque…'+K('ជិតត្រូវហើយ')}</h3>${ans?`<p>Bonne réponse${S.km?' <span lang="km" class="kmin">(ចម្លើយត្រឹមត្រូវ)</span>':''} : <b>${esc(ans)}</b></p>`:''}${note?`<p>${esc(note)}</p>`:''}${it.x?`<p style="opacity:.85">${esc(it.x)}</p>`:''}${!ok&&['x','w'].includes(it.t)?'<p style="opacity:.85">Cet exercice reviendra à la fin de la leçon.</p>':''}</div></div><button class="btn ${ok?'good':'bad'}" data-act="next">Continuer${K('បន្ត')}</button></div>`;
+ const c=$('.combo');if(c)c.textContent=R.combo>=2?'🔥'+R.combo:''}
+function next(){R.i++;if(R.i>=R.q.length)finish();else show()}
+async function finish(){const pct=R.n?R.first/R.n:1,st=pct>=.9?3:pct>=.7?2:1;let bonus=st*5,msgs=[];const D=day();
+ const isL=R.mode==='lesson'||R.mode==='boss';
+ if(isL){const k=R.ui+'.'+(R.mode==='boss'?'b':R.li);D.lessons++;if(st>=2)D.s2++;if(st===3)D.s3++;if(R.mode==='boss')D.boss++;
+  if(!S.stars[k]){if(R.mode==='boss'){bonus+=50;S.inv.seeds.rumdoul=(S.inv.seeds.rumdoul||0)+1;S.inv.fert.bio++;msgs.push('Grand défi réussi ! Tu gagnes une graine de rumdoul et du compost bio.')}else{bonus+=10;const sd=COMMON[hash(k)%COMMON.length];S.inv.seeds[sd]=(S.inv.seeds[sd]||0)+1;msgs.push(`Nouvelle leçon terminée : tu gagnes une graine (${PL(sd).n}).`)}}
+  if(st>(S.stars[k]||0))S.stars[k]=st;S.lessons++}
+ else D.rev++;
+ let grew=grow('f',st===3?2:1);if(S.act.last!==today()){S.act.days++;S.act.last=today();grew=grew.concat(grow('t',1))}
+ const total=R.coins+bonus;gain(total);const xp=10+R.first;const up=addXP(xp);save();fx('win');petals();
+ const box=$('#lesson');box.innerHTML=`<div class="ex res"><h1>${st===3?'Parfait !':st===2?'Très bien !':'C’est fait !'}</h1><div class="bigstars">${starsHTML(st)}</div><p style="font-weight:800">${esc(R.title)}</p><div class="tally"><div><b>${usd(total)}</b><small>gagnés${K('លុយ')}</small></div><div><b>${R.first}/${R.n}</b><small>du 1er coup${K('ត្រូវលើកទីមួយ')}</small></div><div><b>+${xp}</b><small>XP</small></div></div>${msgs.map(m=>`<div class="grew">${esc(m)}</div>`).join('')}<div class="grew">🌱 ${S.plots.some(p=>p&&!mature(p))?'Tes plantes ont reçu des soins.':'Plante des graines pour qu’elles profitent de tes leçons !'}${grew.length?' Ont fini de pousser : '+esc(grew.join(', '))+' !':''}</div></div><div class="foot"><div style="display:grid;gap:10px"><button class="btn green" data-act="togarden">Voir mon jardin${K('មើលសួនច្បាររបស់ខ្ញុំ')}</button><button class="btn ghost" data-act="close">Retour au parcours${K('ត្រឡប់ទៅមេរៀន')}</button></div></div>`;
+ if(up)setTimeout(()=>modal(`<div style="font-size:60px">🌸</div><h2>Niveau ${level()+1} !</h2>${K('ឡើងកម្រិតថ្មី!')}<p>Tu es maintenant « ${esc(LEVELS[level()][1])} ».</p>`,[{t:'Merci !'}]),900)}
+function close(){const l=$('#lesson');l&&l.remove();lessonOn=false;R=null;$('#nav').classList.remove('hide');render();scrollTo(0,0);checkNewVisitors()}
+
+/* ============ ACTIONS DU JARDIN ============ */
+async function plotAction(i){const pl=S.plots[i];
+ if(!pl){const seeds=Object.entries(S.inv.seeds).filter(([,n])=>n>0);if(!seeds.length){const r=await modal(`<h2>Pas de graines</h2><p>Achète des graines à la boutique, ou termine une nouvelle leçon pour en gagner.${K('អ្នកគ្មានគ្រាប់ពូជទេ។ ទិញនៅហាង ឬបញ្ចប់មេរៀនថ្មីដើម្បីទទួលបាន។')}</p>`,[{t:'Aller à la boutique'+K('ទៅហាង'),c:'gold'},{t:'Fermer'+K('បិទ'),c:'ghost'}]);if(r===0){tab='shop';shopTab='graines';render()}return}
+  const r=await modal(`<h2>Que veux-tu planter ?</h2>${K('តើអ្នកចង់ដាំអ្វី?')}`,seeds.map(([id,n])=>({t:`${esc(nm1(PL(id).n))} (${n})`,c:'ghost'})).concat([{t:'Annuler'+K('បោះបង់'),c:'ghost'}]));if(r>=seeds.length)return;
+  const id=seeds[r][0];if(PL(id).req&&!S.dec[PL(id).req]){toast('Le lotus a besoin d’un bassin\u00a0!');return}S.inv.seeds[id]--;S.plots[i]={id,p:0,last:today()};save();fx('grow');speak('J’ai planté '+PL(id).n+'.');render();return}
+ const d=PL(pl.id);
+ if(ready(pl)){pl.last=today();gain(d.fp);S.harvests++;save();fx('cash');speak('J’ai récolté '+d.fr+' !');toast(`Tu as récolté ${d.fr} : +${usd(d.fp)}`);petals(14);render();return}
+ const info=mature(pl)?(d.k==='f'?'Elle est épanouie ! Elle donne de la beauté à ton jardin.':d.deco?'Un bel arbre parfumé.':`Prochaine récolte dans ${2-daysBetween(pl.last,today())} jour(s).`):(d.k==='f'?`Encore ${d.need-pl.p} leçon(s) pour fleurir.`:`Encore ${d.need-pl.p} jour(s) de travail pour grandir.`);
+ const kn=n=>String(n).replace(/\d/g,c=>'០១២៣៤៥៦៧៨៩'[c]);const kinfo=mature(pl)?(d.k==='f'?'ផ្ការីកហើយ! វាធ្វើឲ្យសួនច្បារស្អាត។':d.deco?'ដើមឈើក្រអូបដ៏ស្អាត។':`ប្រមូលផលបានក្នុងរយៈពេល ${kn(Math.max(0,2-daysBetween(pl.last,today())))} ថ្ងៃទៀត។`):(d.k==='f'?`រៀនមេរៀន ${kn(d.need-pl.p)} ទៀត ដើម្បីឲ្យផ្ការីក។`:`រៀនរយៈពេល ${kn(d.need-pl.p)} ថ្ងៃទៀត ដើម្បីឲ្យដើមឈើធំ។`);
+ const ferts=mature(pl)?[]:FERT.filter(f=>S.inv.fert[f.id]>0);
+ const btns=ferts.map(f=>({t:`Utiliser ${f.n} (${S.inv.fert[f.id]})${K('ប្រើជី')}`,c:'green'})).concat([{t:'Arracher'+K('ដកចេញ'),c:'ghost'},{t:'Fermer'+K('បិទ'),c:'ghost'}]);
+ const r=await modal(`<div class="mpic" data-say="${esc(d.n)}">${d.k==='f'&&mature(pl)?flowerIcon(d.id):`<svg viewBox="-36 -74 72 80">${plantG(pl)}</svg>`}</div><h2 data-say="${esc(d.n)}">🔊 ${esc(nm1(d.n))}</h2><p>${esc(info)}${K(kinfo)}</p>${d.info?`<p class="intro">${esc(d.info)}</p>`:''}${!mature(pl)&&!ferts.length?`<p class="intro">Astuce : l’engrais fait pousser plus vite.${K('គន្លឹះ៖ ជីធ្វើឲ្យរុក្ខជាតិដុះលឿន។')}</p>`:''}`,btns);
+ if(r<ferts.length){const f=ferts[r];S.inv.fert[f.id]--;const m=care(pl,f.v);save();fx('grow');toast(m?`${nm1(d.n)} a fini de pousser !`:'Ta plante a grandi\u00a0!');if(m)petals(16);render();checkNewVisitors();return}
+ if(r===ferts.length){const c=await modal(`<h2>Arracher ${esc(d.n)} ?</h2><p>La parcelle sera libre. La plante est perdue.</p>`,[{t:'Annuler'},{t:'Arracher',c:'bad'}]);if(c===1){S.plots[i]=null;save();render()}}}
+
+/* ============ ÉVÉNEMENTS ============ */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
+ if(a==='tab'){tab=d.tab;render();scrollTo(0,0);if(tab==='garden')checkNewVisitors()}
+ if(a==='say')speak(d.s);
+ if(a==='sayslow')speak(d.s,true);
+ if(a==='start')open('lesson',+d.u,+d.l);
+ if(a==='boss')open('boss',+d.u);
+ if(a==='review')open('review');
+ if(a==='mix')open('mix');
+ if(a==='mixw')open('mixw');
+ if(a==='go')show();
+ if(a==='pick')check(d.v);
+ if(a==='etap')check(d.k);
+ if(a==='skip')feedback(false,'');
+ if(a==='check')check();
+ if(a==='next')next();
+ if(a==='close')close();
+ if(a==='togarden'){close();tab='garden';render()}
+ if(a==='quit'){const r=await modal(`<h2>Quitter la leçon ?</h2><p>Les dollars de cette leçon seront perdus.${K('ចាកចេញពីមេរៀន? លុយពីមេរៀននេះនឹងបាត់។')}</p>`,[{t:'Continuer la leçon'+K('បន្តមេរៀន')},{t:'Quitter'+K('ចាកចេញ'),c:'ghost'}]);if(r===1){save();close()}}
+ if(a==='tile'){const k=+d.k;if(b.closest('#ans'))R.ans=R.ans.filter(x=>x!==k);else{if(b.classList.contains('used'))return;R.ans.push(k)}fx('tap');$('#ans').innerHTML=R.ans.map(k=>`<button class="tile" data-act="tile" data-k="${k}">${esc(R.tiles.find(t=>t.k===k).w)}</button>`).join('');document.querySelectorAll('#bank .tile').forEach(t=>t.classList.toggle('used',R.ans.includes(+t.dataset.k)));$('#chk').disabled=!R.ans.length}
+ if(a==='pl'){document.querySelectorAll('[data-act=pl]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');R.pairs.sel=+d.k;speak(R.pairs.ps[+d.k][0])}
+ if(a==='pr'){const P=R.pairs;if(P.sel===null){speak(b.textContent);return}const l=document.querySelector(`[data-act=pl][data-k="${P.sel}"]`);if(+d.k===P.sel){l.classList.add('done','ok');b.classList.add('done','ok');l.classList.remove('sel');P.sel=null;P.left++;fx('tap');if(P.left===P.ps.length)check()}else{P.miss++;fx('ko');b.classList.add('ko');setTimeout(()=>b.classList.remove('ko'),400)}}
+ if(a==='schip'){document.querySelectorAll('[data-act=schip]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');R.sort.sel=+d.k}
+ if(a==='sbox'){const Sx=R.sort,it=R.q[R.i];if(Sx.sel===null){toast('Touche d’abord un mot.'+KT('ចុចលើពាក្យជាមុនសិន'));return}const item=it.items[Sx.sel];if(item[1]===+d.c){const ch=document.querySelector(`[data-act=schip][data-k="${Sx.sel}"]`);ch&&ch.remove();const s=document.createElement('span');s.textContent=item[0];$('#sb'+d.c).append(s);Sx.sel=null;Sx.left--;fx('tap');if(!Sx.left)check()}else{Sx.miss++;fx('ko');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),350)}}
+ if(a==='cblank'){const C=R.cz,k=+d.k;if(C.fill[k]!==null)C.fill[k]=null;C.sel=k;fx('tap');drawCloze()}
+ if(a==='cword'){const C=R.cz,k=+d.k;if(C.fill.includes(k))return;let s=C.fill[C.sel]===null?C.sel:C.fill.indexOf(null);if(s<0)return;C.fill[s]=k;const nx=C.fill.indexOf(null);C.sel=nx<0?s:nx;fx('tap');drawCloze()}
+ if(a==='acc'){const i=lastInp;if(!i||i.disabled)return;const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+d.a+i.value.slice(i.selectionEnd??p);i.focus();try{i.setSelectionRange(p+1,p+1)}catch(err){}i.dispatchEvent(new Event('input'))}
+ if(a==='stab'){shopTab=d.t;render()}
+ if(a==='buyS'||a==='buyF'||a==='buyD'){const list={buyS:PLANTS,buyF:FERT,buyD:DECOR}[a],it=list.find(x=>x.id===d.id);if(S.coins<it.p){toast(`Il te manque ${usd(it.p-S.coins)}\u00a0!`+KT('លុយមិនគ្រប់ទេ'));return}S.coins-=it.p;
+  if(a==='buyS')S.inv.seeds[it.id]=(S.inv.seeds[it.id]||0)+1;if(a==='buyF')S.inv.fert[it.id]++;if(a==='buyD')S.dec[it.id]=1;
+  save();fx('cash');speak('J’ai acheté '+it.n+' !');toast(a==='buyD'?`Tu as installé ${it.n} dans ton jardin !`:`Tu as acheté ${it.n}. C’est dans ta remise.`);render();if(a==='buyD')checkNewVisitors()}
+ if(a==='expand'){const p=EXPAND[S.exp];if(S.coins<p){toast(`Il te manque ${usd(p-S.coins)}\u00a0!`+KT('លុយមិនគ្រប់ទេ'));return}const r=await modal(`<h2>Agrandir le jardin ?</h2><p>+3 parcelles pour ${usd(p)}.</p>`,[{t:'Oui !',c:'gold'},{t:'Plus tard',c:'ghost'}]);if(r===0){S.coins-=p;S.exp++;S.plots.push(null,null,null);save();fx('cash');render()}}
+ if(a==='plot')plotAction(+d.i);
+ if(a==='collect'){const p=pending();if(!p)return;gain(p);S.vis.last=today();save();fx('cash');petals(18);toast(`Tes visiteurs t’ont laissé ${usd(p)}\u00a0!`);render()}
+ if(a==='claim'){const i=+d.i,D=day(),q=quests()[i];if(D.cl[i]||(D[q.k]||0)<q.g)return;const [,,,cash,item]=TIERS[i];D.cl[i]=1;gain(cash);let msg=`+${usd(cash)}`;
+  if(item==='rare'){if(hash(today())%2){const r=['orchidee','lotus','hortensia','pivoine','rumdoul'][hash(today()+'r')%5];S.inv.seeds[r]=(S.inv.seeds[r]||0)+1;msg+=` et une graine rare : ${PL(r).n} !`}else{S.inv.fert.miracle++;msg+=' et l’engrais miracle !'}}else{S.inv.fert[item]++;msg+=item==='simple'?' et un sac d’engrais':' et du compost bio'}
+  save();fx('cash');petals(20);toast(msg);render()}
+ if(a==='early'){const r=await modal('<h2>Ouvrir en avance ?</h2><p>Cette unité correspond au cours A2.2 (à partir du 11 janvier 2027).</p>',[{t:'Oui, ouvrir'},{t:'Attendre',c:'ghost'}]);if(r===0){S.early[+d.u]=1;save();render()}}
+ if(a==='tg'){S[d.k]=!S[d.k];document.body.classList.toggle('nokm',!S.km);save();render()}
+ if(a==='bk'){S.lastBackup=new Date().toLocaleDateString('fr-FR');S.bkAt=S.lessons;save();const code='JARDIN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(err){}
+  if(tab!=='me')tab='me';render();$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">${ok?'Code copié ! Colle-le dans un message à Thibault.':'Sélectionne tout le code ci-dessous et copie-le :'}</p><textarea class="inp" readonly rows="4" style="font-size:12px">${esc(code)}</textarea>`;const ta=$('#bkbox textarea');ta.addEventListener('focus',()=>ta.select());if(!ok){ta.focus();ta.select()}else toast('Code de sauvegarde copié !')}
+ if(a==='rs'){$('#bkbox').innerHTML=`<p style="font-weight:800;margin:14px 0 6px">Colle ton code ici :</p><textarea class="inp" id="rsin" rows="4" style="font-size:12px" placeholder="JARDIN1:…"></textarea><button class="btn" style="margin-top:10px" data-act="rsgo">Restaurer</button>`;$('#rsin').focus()}
+ if(a==='rsgo'){let data=null;try{const c=$('#rsin').value.trim().replace(/^JARDIN1:/,'').replace(/\s+/g,'');data=JSON.parse(decodeURIComponent(escape(atob(c))));if(typeof data!=='object'||data.xp===undefined)data=null}catch(err){}
+  if(!data){toast('Ce code ne fonctionne pas. Vérifie qu’il est complet.');return}
+  const r=await modal(`<h2>Restaurer ?</h2><p>${data.xp} XP · ${usd(data.coins)} · ${data.lessons||0} leçons.<br>Ta progression actuelle sera remplacée.</p>`,[{t:'Restaurer'},{t:'Annuler',c:'ghost'}]);if(r===0){S=migrate(data);save();fx('win');petals();tab='home';render();toast('Jardin restauré !');welcome()}}
+ if(a==='reset'){const r=await modal('<h2>Réinitialiser la partie ?</h2><p>Tes dollars, ton jardin, tes étoiles et tes défis seront effacés. Impossible de revenir en arrière (sauf avec un code de sauvegarde).</p>',[{t:'Annuler'},{t:'Tout effacer',c:'bad'}]);if(r!==1)return;const r2=await modal('<h2>Vraiment sûre ?</h2><p>Dernière confirmation.</p>',[{t:'Non, garder ma partie'},{t:'Oui, recommencer',c:'bad'}]);if(r2===1){S=fresh();save();tab='home';document.body.classList.toggle('nokm',!S.km);render();scrollTo(0,0);intro()}}
+});
+document.addEventListener('keydown',e=>{if(!R||e.key!=='Enter')return;const n=$('[data-act=next]');if(n){e.preventDefault();n.click()}});
+async function welcome(){if(!S.welcome)return;S.welcome=0;save();await modal(`<div style="font-size:56px">🌷</div><h2>Ton nouveau jardin !</h2><p>Les dollars remplacent les euros. Plante des graines : les fleurs poussent avec tes leçons, les arbres fruitiers avec tes jours de travail.</p>${S.refund?`<p>Tes vernis et pâtisseries t’ont été remboursés : <b>+${usd(S.refund)}</b>.</p>`:''}<p>Tes fleurs déjà achetées sont replantées, et tu reçois 3 sacs d’engrais.</p>`,[{t:'C’est parti !',c:'green'}]);render()}
+async function intro(){if(!S.intro||S.welcome)return;S.intro=0;save();
+ const st=(n,fr,km)=>`<div style="display:flex;gap:12px;text-align:left;margin:10px 0"><b style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center">${n}</b><div><b>${fr}</b><span class="kmalways" lang="km">${km}</span></div></div>`;
+ await modal(`<div style="font-size:52px">🌱</div><h2>Bienvenue dans ton jardin, ${esc(S.name)} !</h2><span class="kmalways" lang="km">សូមស្វាគមន៍មកកាន់សួនច្បាររបស់អ្នក!</span>
+ ${st(1,'Fais les leçons de ton cours.','រៀនមេរៀនតាមថ្នាក់របស់អ្នក។ ចម្លើយត្រូវនីមួយៗ ផ្ដល់លុយ ($)។')}
+ ${st(2,'Achète des graines à la boutique.','ទិញគ្រាប់ពូជនៅហាង ហើយដាំនៅក្នុងសួនច្បារ។')}
+ ${st(3,'Tes leçons font pousser les fleurs. Tes jours de travail font pousser les arbres.','ផ្កាដុះតាមមេរៀន។ ដើមឈើដុះតាមថ្ងៃដែលអ្នករៀន។ ប្រមូលផលែឈើ ដើម្បីរកលុយបន្ថែម។')}
+ ${st(4,'Un beau jardin attire des visiteurs.','សួនច្បារស្អាត នាំភ្ញៀវមកលេង។ ភ្ញៀវទុកលុយឲ្យអ្នករាល់ថ្ងៃ។')}
+ ${st(5,'Chaque jour, 3 défis te donnent des cadeaux.','រៀងរាល់ថ្ងៃ មានបេសកកម្ម ៣ ដែលផ្ដល់រង្វាន់។')}
+ <p class="intro" style="font-size:13px">Tu peux cacher le khmer dans l’onglet « Moi ».<span class="kmalways" lang="km">អ្នកអាចបិទភាសាខ្មែរនៅក្នុងផ្ទាំង « Moi »។</span></p>`,[{t:'C’est parti !<span class="kmalways" lang="km">ចាប់ផ្ដើម!</span>',c:'green'}])}
+document.body.classList.toggle('nokm',!S.km);day();save();render();welcome().then(intro);
+
+})();
+</script>
+</body>
+</html>
