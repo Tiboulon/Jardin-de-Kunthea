@@ -254,6 +254,11 @@ textarea.inp{resize:none;line-height:1.4}
 .burst .mpic{position:relative}.burst .mpic svg{width:120px;height:120px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tally .wt b{color:#2f7fb8}
+.src{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;font-weight:900;color:var(--soft);background:var(--blush);border-radius:99px;padding:4px 10px;margin:4px 0 2px}
+.src span{font-weight:700;opacity:.8}
+.kind{font-size:15px!important;line-height:1.35}
+.tz{display:inline-block;color:#fff;font:900 10px/1 Nunito,sans-serif;padding:3px 5px;border-radius:6px;margin:0 3px 0 2px;vertical-align:2px;letter-spacing:.02em}
+ul.prog{list-style:none;padding:0;margin:8px 0}ul.prog li{display:flex;flex-direction:column;background:var(--blush);border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:800}ul.prog small{color:var(--soft);font-weight:700}
 .km,.kmalways{display:block;font-family:"Kantumruy Pro","Khmer OS","Khmer Sangam MN",sans-serif;font-weight:500;font-size:13px;line-height:1.45;color:var(--soft);letter-spacing:0;text-transform:none}
 .btn .km,.btn .kmalways,.tabs .km,.nav .km,.tier .km{color:inherit;opacity:.85;font-size:12px}
 .sec .km{font-size:13px;margin-top:2px}.tier .km{font-size:10px}.nav .km{font-size:10px;line-height:1.2}
@@ -332,12 +337,12 @@ const UNITS=[
   Q('Quel verbe se conjugue avec ÊTRE ?','tomber',['manger','acheter']),
   Q('Quel verbe se conjugue avec AVOIR ?','faire',['rester','arriver']),
   O('Elle est tombée amoureuse de la France.'),O('Nous avons fait du shopping au marché.'),O('Je me suis installée à Phnom Penh.'),
-  T('« Je (faire) mes études à Phnom Penh. » → J’___ mes études à Phnom Penh.','ai fait',null,'J’ai fait mes études à Phnom Penh.'),
-  T('« Elle (partir) en France. » → Elle ___ en France.','est partie','Partir → être, accord féminin.','Elle est partie en France.'),
+  T('« Je (faire:PC) mes études à Phnom Penh. » → J’___ mes études à Phnom Penh.','ai fait',null,'J’ai fait mes études à Phnom Penh.'),
+  T('« Elle (partir:PC) en France. » → Elle ___ en France.','est partie','Partir → être, accord féminin.','Elle est partie en France.'),
   X('Gaël Faye {est né} au Burundi en 1982. Il {a grandi} à Bujumbura, puis il {est arrivé} en France à 13 ans. Il {a fait} ses études à Paris et il {est devenu} chanteur et écrivain.',['a né','a devenu','est grandi']),
   X('Hier, Kunthea {est allée} au marché. Elle {a acheté} des fleurs et des mangues. Ensuite, elle {a pris} un tuk-tuk et elle {est rentrée} à la maison.',['a allé','a rentré']),
-  W('Blanche est humoriste. Elle (naître) {est née} en 1977 et elle (grandir) {a grandi} près de Paris. Elle (devenir) {est devenue} célèbre grâce à la télévision.'),
-  W('Ma sœur (avoir) {a eu} 18 ans hier. Nous (faire) {avons fait} une grande fête. Tu (lire) {as lu} le roman de Gaël Faye ?'),
+  W('Blanche est humoriste. Elle (naître:PC) {est née} en 1977 et elle (grandir:PC) {a grandi} près de Paris. Elle (devenir:PC) {est devenue} célèbre grâce à la télévision.'),
+  W('Ma sœur (avoir:PC) {a eu} 18 ans hier. Nous (faire:PC) {avons fait} une grande fête. Tu (lire:PC) {as lu} le roman de Gaël Faye ?'),
   D('Elle est partie en France.'),D('Nous avons fait une grande fête.'),
   E('Elle *a* allée au marché.','est','aller se conjugue avec être.'),
   E('Ils se sont *marié* l’année dernière.','mariés','Accord avec le sujet : ils → mariés.'),
@@ -488,8 +493,8 @@ const UNITS=[
   O('Quand j’étais petite, je jouais dans le jardin.'),O('Le matin, je mangeais des tartines.'),
   X('Quand j’{étais} petite, j’{habitais} à Battambang. Chaque matin, ma mère {préparait} le petit-déjeuner et nous {allions} à l’école à vélo.',['été','avons habité']),
   X('Avant, mes parents {partaient} en vacances à Kep. Nous {mangions} du crabe et les enfants {jouaient} sur la plage. Il {faisait} toujours beau !',['partons','jouait']),
-  W('(être) Il {était} une fois… (avoir) Nous {avions} un chien. (finir) Tu {finissais} tard. (manger) Je {mangeais} des mangues.'),
-  W('Gabriel voulait devenir chanteur. Il (prendre) {prenait} des cours et il (chanter) {chantait} souvent devant sa famille.'),
+  W('Il (être:IMP) {était} une fois… Nous (avoir:IMP) {avions} un chien. Tu (finir:IMP) {finissais} tard. Je (manger:IMP) {mangeais} des mangues.'),
+  W('Gabriel voulait devenir chanteur. Il (prendre:IMP) {prenait} des cours et il (chanter:IMP) {chantait} souvent devant sa famille.'),
   D('Quand j’étais petite, j’aimais les fleurs.'),D('Nous allions souvent à la plage.'),
   E('Avant, je *mangais* beaucoup de riz.','mangeais','-ger → je mangeais.'),
   E('Quand j’étais petite, je *joue* dans le jardin.','jouais','Habitude passée → imparfait.'),
@@ -690,7 +695,7 @@ const UNITS=[
   O('Ne t’inquiète pas, ce n’est pas grave.'),O('Si j’ai le temps, je vais au marché aux fleurs.'),
   L('Quel dommage !',['Quel dommage !','Quel fromage !','Quelle dame âgée !']),
   X('Si tu {es} disponible, tu {peux} passer chez moi. S’il {pleut}, on {ira} au musée. Si tu vois un chat noir, {appelle}-moi !',['seras','pleuvra']),
-  W('Si tu as faim, (manger) {mange} une banane ! S’il fait chaud, nous (aller) {allons|irons} à la piscine. Si elle (venir) {vient}, je suis contente.'),
+  W('Si tu as faim, (manger:IMPÉ) {mange} une banane ! S’il fait chaud, nous (aller:FU) {irons} à la piscine. Si elle (venir:PR) {vient}, je suis contente.'),
   D('Ne t’inquiète pas, ça va aller.'),D('Si tu veux, on peut sortir.'),
   SR(['Déception','Consoler'],[['Zut !',0],['Mince !',0],['C’est dommage.',0],['Ce n’est pas grave.',1],['Courage !',1],['Ça va aller.',1]]),
   E('Si tu *viendras*, on ira au cinéma.','viens','Si + présent.'),
@@ -1038,8 +1043,8 @@ function day(){if(!S.day||S.day.d!==today())S.day=newDay();return S.day}
 /* ============ SON & VOIX ============ */
 let tts=null;(async()=>{try{if(window.claude&&window.claude.use)tts=await window.claude.use('tts')}catch(e){}})();
 const clean=t=>String(t).replace(/\([^)]*\)/g,'').replace(/[«»]/g,'').replace(/[{}]/g,'').replace(/___/g,'…').replace(/\*/g,'').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').trim();
-function webSpeak(t,slow){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.rate=slow?.62:(S.slow?.72:.92);s.speak(u)}catch(e){}}
-function speak(t,slow){t=clean(t);if(!t)return;if(tts){tts.speak(t,{language:'fr',rate:slow?.7:(S.slow?.78:.95)}).catch(()=>webSpeak(t,slow))}else webSpeak(t,slow)}
+function webSpeak(t,slow){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.rate=slow?.5:(S.slow?.72:.92);s.speak(u)}catch(e){}}
+function speak(t,slow){t=clean(t);if(!t)return;if(tts){tts.speak(t,{language:'fr',rate:slow?.6:(S.slow?.78:.95)}).catch(()=>webSpeak(t,slow))}else webSpeak(t,slow)}
 let ac=null;
 function fx(kind){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const seq={ok:[[880,.08],[1320,.14]],ko:[[220,.18],[180,.2]],win:[[660,.1],[880,.1],[1100,.1],[1320,.25]],cash:[[1500,.05],[2000,.05],[2600,.18]],tap:[[600,.04]],grow:[[523,.08],[659,.08],[784,.16]],water:[[1300,.04],[1000,.05],[760,.08]],bloom:[[523,.1],[659,.1],[784,.1],[1047,.32]]}[kind];let t=ac.currentTime;seq.forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==='ko'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.85})}catch(e){}}
 
@@ -1167,7 +1172,7 @@ function open(mode,ui,li){let pool,n=12,title,rule='';
  const q=mode==='review'?shuf(pool).slice(0,10):mode==='mixw'?shuf(pool).slice(0,n):pick(pool,n);
  R={mode,ui,li,title,q,i:0,n:q.length,first:0,combo:0,coins:0,water:0,missed:new Set(),requeued:new Set()};lessonOn=true;
  const box=document.createElement('div');box.className='lesson';box.id='lesson';document.body.append(box);$('#nav').classList.add('hide');
- if(rule){box.innerHTML=`<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div style="flex:1;font-weight:900">Le petit rappel${K('រំលឹកមេរៀនខ្លី')}</div></div><div class="ex"><div class="rule">${rule}</div></div><div class="foot"><div><button class="btn" data-act="go">C’est parti !${K('ចាប់ផ្ដើម!')}</button></div></div>`}else show()}
+ if(rule){box.innerHTML=`<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div style="flex:1;font-weight:900">Le petit rappel${K('រំលឹកមេរៀនខ្លី')}</div></div><div class="ex"><div class="rule">${rule}</div></div><div class="foot"><div><button class="btn" data-act="go">C’est parti !${K('ចាប់ផ្ដើម!')}</button></div></div>`}else if(R.mode!=='lesson')programme();else show()}
 function head(){return `<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div class="bar"><i style="width:${R.i/R.q.length*100}%"></i></div><div class="combo">${R.combo>=2?'🔥'+R.combo:''}</div></div>`}
 const blanks=txt=>[...txt.matchAll(/\{([^}]*)\}/g)].map(m=>m[1].split('|'));
 const fillTxt=txt=>txt.replace(/\{([^}]*)\}/g,(_,a)=>a.split('|')[0]);
@@ -1179,15 +1184,15 @@ function show(){const it=R.q[R.i],box=$('#lesson');lastInp=null;
  const KK={c:it.ctx?'អាន ហើយឆ្លើយ':'ជ្រើសរើសចម្លើយត្រឹមត្រូវ',g:'ជ្រើសពាក្យដើម្បីបំពេញប្រយោគ',o:'រៀបពាក្យតាមលំដាប់ត្រឹមត្រូវ',p:'ផ្គូផ្គងពាក្យជាគូៗ',l:'ស្ដាប់ ហើយជ្រើសរើស',t:'សរសេរចម្លើយ',x:'បំពេញចន្លោះ៖ ចុចលើលេខ រួចចុចលើពាក្យ',w:'បំពេញចន្លោះ៖ សរសេរពាក្យ',d:'ស្ដាប់ ហើយសរសេរប្រយោគ',e:'ចុចលើពាក្យដែលខុស',s:'ចុចលើពាក្យ រួចចុចលើប្រអប់ត្រឹមត្រូវ'};const kinds={c:it.ctx?'Lis et réponds':'Choisis la bonne réponse',g:'Complète la phrase',o:'Remets les mots dans l’ordre',p:it.q,l:'Écoute et choisis',t:'Écris la réponse',x:'Texte à trous : touche les mots',w:'Texte à trous : écris les mots',d:'Dictée : écoute et écris',e:'Trouve l’erreur',s:it.q};let b='',check=false;
  if(it.t==='c'||it.t==='g'){const q=it.t==='g'?esc(it.q).replace('___','<span class="gap">&nbsp;?&nbsp;</span>'):esc(it.q);b=`${it.ctx?`<div class="ctx">${esc(it.ctx)}</div>`:''}<p class="prompt">${q}</p><div class="opts">${shuf([it.a,...it.o]).map(o=>`<button class="opt" data-act="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
  if(it.t==='l'){b=`<button class="say big" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button><button class="slowbtn" data-act="sayslow" data-s="${esc(it.a)}">🐢 Plus lentement${K('យឺតៗ')}</button><div class="opts">${shuf([it.a,...it.o]).map(o=>`<button class="opt" data-act="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;setTimeout(()=>speak(it.a),350)}
- if(it.t==='o'){R.tiles=shuf(it.a.split(' ')).map((w,k)=>({w,k}));R.ans=[];check=true;b=`<p class="prompt"><button class="say" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button>Écoute, puis construis la phrase.</p><div class="ans" id="ans"></div><div class="bank" id="bank">${R.tiles.map(t=>`<button class="tile" data-act="tile" data-k="${t.k}">${esc(t.w)}</button>`).join('')}</div>`}
+ if(it.t==='o'){R.tiles=shuf(it.a.split(' ')).map((w,k)=>({w,k}));R.ans=[];check=true;b=`<p class="prompt"><button class="say" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button>Écoute, puis construis la phrase.</p><button class="slowbtn" data-act="sayslow" data-s="${esc(it.a)}">🐢 Plus lentement${K('យឺតៗ')}</button><div class="ans" id="ans"></div><div class="bank" id="bank">${R.tiles.map(t=>`<button class="tile" data-act="tile" data-k="${t.k}">${esc(t.w)}</button>`).join('')}</div>`}
  if(it.t==='p'){const ps=it.p.slice(0,5);R.pairs={ps,sel:null,left:0,miss:0};b=`<div class="pairs"><div>${ps.map((p,k)=>`<button class="opt" data-act="pl" data-k="${k}">${esc(p[0])}</button>`).join('')}</div><div>${shuf(ps.map((p,k)=>[p[1],k])).map(([t,k])=>`<button class="opt" data-act="pr" data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`}
- if(it.t==='t'){check=true;b=`<p class="prompt">${esc(it.q)}</p><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse">${ACC}`}
+ if(it.t==='t'){check=true;b=`<p class="prompt">${tz(esc(it.q))}</p><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse">${ACC}`}
  if(it.t==='d'){check=true;b=`<button class="say big" data-act="say" data-s="${esc(it.a)}" aria-label="Écouter">${spk}</button><button class="slowbtn" data-act="sayslow" data-s="${esc(it.a)}">🐢 Plus lentement${K('យឺតៗ')}</button><textarea class="inp" id="ti" rows="3" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris la phrase que tu entends"></textarea>${ACC}`;setTimeout(()=>speak(it.a),350)}
  if(it.t==='x'){const bl=blanks(it.txt);R.cz={bl,fill:bl.map(()=>null),sel:0,bank:shuf([...bl.map(b=>b[0]),...it.extra]).map((w,k)=>({w,k}))};check=true;b=`<div class="text" id="ctext"></div><div class="bank" id="bank" style="margin-top:16px"></div>`}
- if(it.t==='w'){check=true;let k=0;const parts=esc(it.txt).replace(/\{([^}]*)\}/g,(_,a)=>{const w=Math.max(4,a.split('|')[0].length+1);return `<input class="winp" data-w="${k++}" style="width:${w*.62+1.4}em" autocomplete="off" autocapitalize="off" spellcheck="false">`});b=`<div class="text">${parts}</div>${ACC}`}
+ if(it.t==='w'){check=true;let k=0;const parts=tz(esc(it.txt)).replace(/\{([^}]*)\}/g,(_,a)=>{const w=Math.max(4,a.split('|')[0].length+1);return `<input class="winp" data-w="${k++}" style="width:${w*.62+1.4}em" autocomplete="off" autocapitalize="off" spellcheck="false">`});b=`<div class="text">${parts}</div>${ACC}`}
  if(it.t==='e'){b=`<p class="prompt">Touche le mot qui contient une erreur.</p><div class="bank">${eTok(it).map((t,k)=>`<button class="tile" data-act="etap" data-k="${k}">${esc(t.replace(/\*/g,''))}</button>`).join('')}</div>`}
  if(it.t==='s'){R.sort={sel:null,miss:0,left:it.items.length};b=`<div class="bank" id="sbank">${shuf(it.items.map((x,k)=>[x[0],k])).map(([w,k])=>`<button class="tile" data-act="schip" data-k="${k}">${esc(w)}</button>`).join('')}</div><div class="sortbox">${it.cats.map((c,ci)=>`<button class="box" data-act="sbox" data-c="${ci}"><h4>${esc(c)}</h4><div class="chips" id="sb${ci}"></div></button>`).join('')}</div>`}
- box.innerHTML=head()+`<div class="ex"><div class="kind">${esc(kinds[it.t])}${K(KK[it.t])}</div>${b}</div><div class="foot" id="foot"><div>${check?`<button class="btn" data-act="check" id="chk" disabled>Vérifier${K('ពិនិត្យ')}</button>`:`<button class="btn ghost" data-act="skip">Je ne sais pas${K('ខ្ញុំមិនដឹងទេ')}</button>`}</div></div>`;
+ box.innerHTML=head()+`<div class="ex">${srcTag(it)}<div class="kind">${esc(cons(it)[0])}${K(cons(it)[1])}</div>${b}</div><div class="foot" id="foot"><div>${check?`<button class="btn" data-act="check" id="chk" disabled>Vérifier${K('ពិនិត្យ')}</button>`:`<button class="btn ghost" data-act="skip">Je ne sais pas${K('ខ្ញុំមិនដឹងទេ')}</button>`}</div></div>`;
  if(it.t==='x')drawCloze();
  if(it.t==='t'||it.t==='d'){const i=$('#ti');lastInp=i;i.addEventListener('input',()=>$('#chk').disabled=!i.value.trim());if(it.t==='t')i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();e.preventDefault();if(i.value.trim()&&!i.disabled)check()}});if(it.t==='t')i.focus()}
  if(it.t==='w'){const ins=[...document.querySelectorAll('.winp')];const upd=()=>$('#chk').disabled=ins.some(x=>!x.value.trim());ins.forEach((x,k)=>{x.addEventListener('focus',()=>lastInp=x);x.addEventListener('input',upd);x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(ins[k+1])ins[k+1].focus();else if(!$('#chk').disabled)check()}})});lastInp=ins[0]}}
@@ -1336,6 +1341,39 @@ async function intro(){if(!S.intro||S.welcome3)return;S.intro=0;save();
 function render(){top();const nt=tab==='herb'?'garden':tab;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===nt));$('#view').innerHTML={home,garden,shop,review,me,herb}[tab]();if(tab==='me'){const i=$('#nm');i.addEventListener('change',()=>{S.name=i.value.trim()||'Kunthea';save();top()})}}
 document.body.classList.toggle('nokm',!S.km);day();save();render();welcome3().then(intro);
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}}catch(e){}
+
+/* ============ CONSIGNES PRÉCISES ET ORIGINE DES QUESTIONS ============ */
+const LCONS={'0.1':['Conjugue les verbes entre parenthèses au passé composé.','សរសេរកិរិយាសព្ទក្នុងវង់ក្រចក ជា passé composé។'],
+ '1.1':['Conjugue les verbes entre parenthèses à l’imparfait.','សរសេរកិរិយាសព្ទក្នុងវង់ក្រចក ជា imparfait។'],
+ '1.4':['Accorde l’adjectif entre parenthèses avec le nom (masculin ou féminin, singulier ou pluriel).','សរសេរគុណនាមក្នុងវង់ក្រចក ឲ្យត្រូវនឹងនាម (ភេទ និងចំនួន)។'],
+ '2.4':['Conjugue les verbes entre parenthèses : présent, futur ou impératif.','សរសេរកិរិយាសព្ទក្នុងវង់ក្រចក ឲ្យត្រូវ។']};
+const srcOf=it=>{const [u,l]=String(it.key||'').split('.').map(Number);const U=UNITS[u],Ls=U&&U.L[l];return Ls?{u,l,U,Ls}:null};
+const TZ={PC:['passé composé','#d9406f'],IMP:['imparfait','#8a5cc4'],PR:['présent','#3f8f57'],FU:['futur','#d98a12'],'IMPÉ':['impératif','#2f7fb8']};
+const TZRE=/\(([^():]+):(PC|IMPÉ|IMP|PR|FU)\)/g;
+const tz=h=>h.replace(TZRE,(_,v,c)=>`(${v})<span class="tz" style="background:${TZ[c][1]}" title="${TZ[c][0]}">${c}</span>`);
+const tzCodes=t=>[...new Set([...String(t||'').matchAll(TZRE)].map(m=>m[2]))];
+function srcTag(it){const s=srcOf(it);if(!s)return '';return `<div class="src">Unité ${s.u+1} · ${esc(s.Ls.t)} <span>${esc(s.Ls.k)}</span></div>`}
+function cons(it){const codes=tzCodes(it.txt||it.q);if(codes.length&&(it.t==='w'||it.t==='t')){const leg=codes.map(c=>`${c} = ${TZ[c][0]}`).join(' · ');return [(it.t==='w'?'Texte à trous : conjugue':'Conjugue')+' chaque verbe entre parenthèses au temps de son étiquette ('+leg+').'+(it.t==='w'?' Écris-le dans la case.':''),'សរសេរកិរិយាសព្ទនីមួយៗ តាមកាលដែលបានបង្ហាញលើស្លាក ('+leg+')']}const s=srcOf(it),key=s?s.u+'.'+s.l:'';const txt=it.txt||it.q||'';const hasVerb=/\((?:[a-zàâçéèêëîïôûùüÿœ’-]+)\)/i.test(txt);const cmp=/\((?:\+|−|-|=)/.test(txt);
+ let fr,km;
+ switch(it.t){
+  case 'c':fr=it.ctx?'Lis le texte, puis réponds à la question.':'Lis la question et choisis la bonne réponse.';km=it.ctx?'អានអត្ថបទ រួចឆ្លើយសំណួរ':'អានសំណួរ ហើយជ្រើសរើសចម្លើយត្រឹមត្រូវ';break;
+  case 'g':fr='Choisis le mot qui complète la phrase.';km='ជ្រើសពាក្យដែលបំពេញប្រយោគ';break;
+  case 'o':fr='Écoute la phrase, puis touche les mots dans le bon ordre.';km='ស្ដាប់ប្រយោគ រួចចុចលើពាក្យតាមលំដាប់ត្រឹមត្រូវ';break;
+  case 'p':fr=`${it.q} : touche un mot à gauche, puis son partenaire à droite.`;km='ចុចពាក្យខាងឆ្វេង រួចចុចគូរបស់វានៅខាងស្ដាំ';break;
+  case 'l':fr='Écoute et choisis la phrase que tu entends.';km='ស្ដាប់ ហើយជ្រើសរើសអ្វីដែលអ្នកឮ';break;
+  case 't':fr=hasVerb&&LCONS[key]?LCONS[key][0]:'Écris la réponse dans la case.';km=hasVerb&&LCONS[key]?LCONS[key][1]:'សរសេរចម្លើយក្នុងប្រអប់';break;
+  case 'x':fr='Texte à trous : touche une case numérotée, puis le mot qui va dedans.'+(it.extra&&it.extra.length?' Attention : certains mots ne servent pas.':'');km='ចុចលើប្រអប់ដែលមានលេខ រួចចុចលើពាក្យដែលត្រូវដាក់។'+(it.extra&&it.extra.length?' ពាក្យខ្លះមិនត្រូវប្រើទេ។':'');break;
+  case 'w':if(hasVerb&&LCONS[key]){fr='Texte à trous : '+LCONS[key][0].charAt(0).toLowerCase()+LCONS[key][0].slice(1)+' Écris-les dans les cases.';km=LCONS[key][1]}else{fr='Texte à trous : écris le mot qui manque dans chaque case. Touche une case pour écrire.';km='សរសេរពាក្យដែលបាត់ក្នុងប្រអប់នីមួយៗ'}break;
+  case 'd':fr='Dictée : écoute, puis écris toute la phrase. Attention aux accents.';km='ស្ដាប់ ហើយសរសេរប្រយោគទាំងមូល។ ប្រយ័ត្នអក្សរមានសញ្ញា។';break;
+  case 'e':fr='Une phrase contient une erreur. Touche le mot faux.';km='ប្រយោគនេះមានកំហុសមួយ។ ចុចលើពាក្យដែលខុស។';break;
+  case 's':fr=`${it.q} : touche un mot, puis la bonne catégorie.`;km='ចុចលើពាក្យ រួចចុចលើប្រអប់ត្រឹមត្រូវ';break;
+  default:fr='';km=''}
+ if(cmp){fr+=' (+) = plus · (−) = moins · (=) = pareil.';km+=' (+) = ច្រើនជាង · (−) = តិចជាង · (=) = ស្មើ'}
+ return [fr,km]}
+function programme(){const box=$('#lesson');const m={};R.q.forEach(it=>{const s=srcOf(it);if(!s)return;const k=s.u+'.'+s.l;m[k]=m[k]||{s,n:0};m[k].n++});const list=Object.values(m).sort((a,b)=>a.s.u-b.s.u||a.s.l-b.s.l);
+ const intro={boss:'Ce grand défi mélange toutes les leçons de l’unité.',review:'Ces questions viennent des leçons où tu t’es trompée.',mix:'Ces questions sont tirées au hasard dans toutes tes leçons ouvertes.',mixw:'Dictées et textes à écrire, tirés de toutes tes leçons ouvertes.'}[R.mode]||'';
+ const ik={boss:'ការប្រកួតធំនេះ លាយមេរៀនទាំងអស់នៃជំពូក។',review:'សំណួរទាំងនេះមកពីមេរៀនដែលអ្នកធ្លាប់ឆ្លើយខុស។',mix:'សំណួរចៃដន្យពីមេរៀនទាំងអស់ដែលបានបើក។',mixw:'លំហាត់សរសេរពីមេរៀនទាំងអស់ដែលបានបើក។'}[R.mode]||'';
+ box.innerHTML=`<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div style="flex:1;font-weight:900">Au programme${K('កម្មវិធីសិក្សា')}</div></div><div class="ex"><div class="rule"><h2>${esc(R.title)}</h2><p>${esc(intro)}${K(ik)}</p><p><b style="cursor:default;border:0">${R.q.length} questions</b> sur ${list.length} leçon${list.length>1?'s':''} :</p><ul class="prog">${list.map(x=>`<li><span>Unité ${x.s.u+1} · ${esc(x.s.Ls.t)}</span><small>${esc(x.s.Ls.k)} · ${x.n} question${x.n>1?'s':''}</small></li>`).join('')}</ul><p class="intro" style="font-size:14px">Avant chaque question, tu verras de quelle leçon elle vient.${K('មុនសំណួរនីមួយៗ អ្នកនឹងឃើញថាវាមកពីមេរៀនណា។')}</p></div></div><div class="foot"><div><button class="btn" data-act="go">C’est parti !${K('ចាប់ផ្ដើម!')}</button></div></div>`}
 
 /* ============ SAUVEGARDE ============ */
 function decodeBackup(input){const B64=/[A-Za-z0-9+/=_-]/;const raw=String(input).replace(/[\s\u00AD\u200B-\u200F\u2028\u2029\u2060\uFEFF]/g,'');const n=raw.length;
