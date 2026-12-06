@@ -88,7 +88,8 @@ h1.page{font-size:34px}
 .small{font-size:14px;min-height:40px;padding:8px 14px;width:auto}
 .link{color:var(--rose);font-weight:800;text-decoration:underline;padding:8px}
 /* lesson */
-.lesson{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+.lesson{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-size:cover;background-position:center bottom;background-repeat:no-repeat;display:flex;flex-direction:column}
+.lesson .rule,.lesson .text,.lesson .ctx{box-shadow:0 4px 18px rgba(58,21,48,.06)}
 .lhead{display:flex;align-items:center;gap:12px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));max-width:560px;width:100%;margin:0 auto}
 .x{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--soft);font-size:26px;font-weight:900}
 .combo{font-weight:900;color:#e8622a;min-width:44px;text-align:right;font-size:15px}
@@ -137,7 +138,7 @@ textarea.inp{resize:none;line-height:1.4}
 .box h4{margin:0 0 6px;font-size:15px;color:var(--rose)}
 .box .chips{display:flex;flex-wrap:wrap;gap:6px}
 .box .chips span{background:var(--goodBg);color:var(--good);border-radius:10px;padding:4px 8px;font-weight:800;font-size:14px}
-.foot{padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.foot{padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .foot>div{max-width:528px;margin:0 auto}
 .foot.good{background:var(--goodBg);border-color:transparent}.foot.bad{background:var(--badBg);border-color:transparent}
 .fbt{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;max-height:38vh;overflow:auto}
@@ -147,7 +148,7 @@ textarea.inp{resize:none;line-height:1.4}
 .rule{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;font-size:16px}
 .rule h2{font-size:28px;margin-bottom:6px}
 .rule p{margin:8px 0}.rule ul{margin:8px 0;padding-left:20px}
-.rule b{color:var(--rose);cursor:pointer;border-bottom:1px dotted}
+.rule b{color:var(--rose);cursor:pointer;border-bottom:1px dotted}.rule i{cursor:pointer}.rule .speaking{background:var(--blush);border-radius:6px;outline:2px solid var(--rose)}
 .rule .tbl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--blush);padding:10px 12px;border-radius:12px;margin:8px 0}
 /* result */
 .res{text-align:center;padding-top:20px}
@@ -1171,7 +1172,7 @@ function open(mode,ui,li){let pool,n=12,title,rule='';
  if(mode==='mixw'){pool=UNITS.flatMap((u,u2)=>isOpen(u2)?u.L.flatMap((_,l)=>itemsOf(u2,l)):[]).filter(it=>it.t==='d'||it.t==='w');n=8;title='Je m’entraîne à écrire'}
  const q=mode==='review'?shuf(pool).slice(0,10):mode==='mixw'?shuf(pool).slice(0,n):pick(pool,n);
  R={mode,ui,li,title,q,i:0,n:q.length,first:0,combo:0,coins:0,water:0,missed:new Set(),requeued:new Set()};lessonOn=true;
- const box=document.createElement('div');box.className='lesson';box.id='lesson';document.body.append(box);$('#nav').classList.add('hide');
+ const box=document.createElement('div');box.className='lesson';box.id='lesson';document.body.append(box);try{box.style.backgroundImage=lessonBg(lessonUnit())}catch(e){}$('#nav').classList.add('hide');
  if(rule){box.innerHTML=`<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div style="flex:1;font-weight:900">Le petit rappel${K('រំលឹកមេរៀនខ្លី')}</div></div><div class="ex"><div class="rule">${rule}</div></div><div class="foot"><div><button class="btn" data-act="go">C’est parti !${K('ចាប់ផ្ដើម!')}</button></div></div>`}else if(R.mode!=='lesson')programme();else show()}
 function head(){return `<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div class="bar"><i style="width:${R.i/R.q.length*100}%"></i></div><div class="combo">${R.combo>=2?'🔥'+R.combo:''}</div></div>`}
 const blanks=txt=>[...txt.matchAll(/\{([^}]*)\}/g)].map(m=>m[1].split('|'));
@@ -1266,7 +1267,7 @@ async function waterAll(){const list=thirsty().sort((a,b)=>(PL(a[2].id).w-(a[2].
  if(!tot)return;fx('water');drops($('.scene'));save();render();if(mats.length){await celebrate(mats);render();checkNewVisitors()}else toast(`Tu as versé ${tot} gouttes d’eau.`+KT('អ្នកបានស្រោចទឹក'))}
 
 /* ============ ÉVÉNEMENTS ============ */
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
+document.addEventListener('click',async e=>{const rw=e.target.closest('.rule b,.rule i');if(rw){const t=rw.textContent.replace(/\s+/g,' ').trim();if(t){speak(t);document.querySelectorAll('.rule .speaking').forEach(x=>x.classList.remove('speaking'));rw.classList.add('speaking');setTimeout(()=>rw.classList.remove('speaking'),1500)}return}const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=b.dataset;
  if(a==='tab'){tab=d.tab;render();scrollTo(0,0);if(tab==='garden')checkNewVisitors()}
  if(a==='herb'){tab='herb';render();scrollTo(0,0)}
  if(a==='say')speak(d.s);
@@ -1374,6 +1375,27 @@ function programme(){const box=$('#lesson');const m={};R.q.forEach(it=>{const s=
  const intro={boss:'Ce grand défi mélange toutes les leçons de l’unité.',review:'Ces questions viennent des leçons où tu t’es trompée.',mix:'Ces questions sont tirées au hasard dans toutes tes leçons ouvertes.',mixw:'Dictées et textes à écrire, tirés de toutes tes leçons ouvertes.'}[R.mode]||'';
  const ik={boss:'ការប្រកួតធំនេះ លាយមេរៀនទាំងអស់នៃជំពូក។',review:'សំណួរទាំងនេះមកពីមេរៀនដែលអ្នកធ្លាប់ឆ្លើយខុស។',mix:'សំណួរចៃដន្យពីមេរៀនទាំងអស់ដែលបានបើក។',mixw:'លំហាត់សរសេរពីមេរៀនទាំងអស់ដែលបានបើក។'}[R.mode]||'';
  box.innerHTML=`<div class="lhead"><button class="x" data-act="quit" aria-label="Quitter">×</button><div style="flex:1;font-weight:900">Au programme${K('កម្មវិធីសិក្សា')}</div></div><div class="ex"><div class="rule"><h2>${esc(R.title)}</h2><p>${esc(intro)}${K(ik)}</p><p><b style="cursor:default;border:0">${R.q.length} questions</b> sur ${list.length} leçon${list.length>1?'s':''} :</p><ul class="prog">${list.map(x=>`<li><span>Unité ${x.s.u+1} · ${esc(x.s.Ls.t)}</span><small>${esc(x.s.Ls.k)} · ${x.n} question${x.n>1?'s':''}</small></li>`).join('')}</ul><p class="intro" style="font-size:14px">Avant chaque question, tu verras de quelle leçon elle vient.${K('មុនសំណួរនីមួយៗ អ្នកនឹងឃើញថាវាមកពីមេរៀនណា។')}</p></div></div><div class="foot"><div><button class="btn" data-act="go">C’est parti !${K('ចាប់ផ្ដើម!')}</button></div></div>`}
+/* ============ DÉCOR DE FOND DES LEÇONS ============ */
+function lessonUnit(){if(R.mode==='lesson'||R.mode==='boss')return R.ui;const c={};R.q.forEach(it=>{const s=srcOf(it);if(s)c[s.u]=(c[s.u]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k===undefined?-1:+k}
+function lessonBg(u){const U=UNITS[u],col=U?U.col:'#5fae72',fl=U?U.fl:'marguerite';const night=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const rnd=(i,m)=>(hash(u+'·'+i)%1000)/1000*m;
+ const mix=[fl,'marguerite',fl,'lavande',fl,'coquelicot'];
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".16"/><stop offset=".45" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".1"/></linearGradient></defs><rect width="400" height="860" fill="url(#g)"/><g opacity="${night?.22:.32}">`;
+ /* décor propre à chaque unité */
+ if(u===0)o+=`<path d="M120,860 Q170,760 240,700 T330,600" stroke="#c9a27e" stroke-width="26" fill="none" opacity=".5" stroke-linecap="round"/><g transform="translate(320,560)"><rect x="-12" y="-40" width="24" height="40" fill="#e9c98f"/><path d="M-16,-40 L0,-56 L16,-40Z" fill="#c2563f"/></g>`;
+ if(u===1)o+=`<rect x="0" y="600" width="400" height="60" fill="#7cc3e6" opacity=".55"/><path d="M0,600 H400" stroke="#fff" stroke-width="2"/><circle cx="320" cy="560" r="34" fill="#ffd36b" opacity=".7"/>${[40,90,150].map((x,i)=>`<path d="M${x},${588-i*6} q6,-6 12,0 q6,-6 12,0" stroke="#5a5a5a" stroke-width="1.6" fill="none"/>`).join('')}`;
+ if(u===2)o+=`<g transform="translate(300,690)"><rect x="-46" y="-60" width="92" height="60" fill="#f2e2c9"/><path d="M-56,-60 L0,-100 L56,-60Z" fill="#c2563f"/><rect x="-10" y="-30" width="20" height="30" fill="#8a5a3c"/><rect x="-36" y="-48" width="18" height="16" fill="#9fd0ea"/><rect x="18" y="-48" width="18" height="16" fill="#9fd0ea"/><rect x="24" y="-96" width="10" height="22" fill="#a26f4a"/></g>`;
+ if(u===3)o+=`<g transform="translate(200,720) scale(2.6)">${DECSVG.arche}</g>`;
+ /* collines */
+ o+=`<path d="M0,700 Q120,660 220,690 T400,670 V860 H0Z" fill="#7fc08b"/><path d="M0,760 Q200,730 400,758 V860 H0Z" fill="#5fae72"/>`;
+ /* fleurs au premier plan */
+ for(let i=0;i<16;i++){const x=8+i*25+rnd(i,12),y=780+rnd(i+40,70),s=.9+rnd(i+80,.7);o+=flower(mix[i%mix.length],x,y-40*s,s,40)}
+ /* lianes dans les coins du haut */
+ const vine=(x,dir)=>`<path d="M${x},0 C${x+dir*30},60 ${x-dir*10},120 ${x+dir*26},200" stroke="#4f9a62" stroke-width="3" fill="none"/>`+[30,70,110,150,185].map((y,k)=>`<g transform="translate(${x+dir*(k%2?14:4)},${y}) rotate(${dir*(k%2?40:-30)})"><path d="M0,0 q10,-8 18,0 q-8,8 -18,0" fill="#5fae72"/></g>`).join('')+`<g transform="translate(${x+dir*24},200)">${FL[fl]()}</g>`;
+ o+=vine(14,1)+vine(386,-1);
+ /* pétales */
+ for(let i=0;i<14;i++)o+=`<ellipse cx="${rnd(i+200,400)}" cy="${120+rnd(i+300,480)}" rx="5" ry="3" fill="${col}" opacity=".5" transform="rotate(${rnd(i+400,180)} ${rnd(i+200,400)} ${120+rnd(i+300,480)})"/>`;
+ o+='</g></svg>';return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(o)}")`}
 
 /* ============ SAUVEGARDE ============ */
 function decodeBackup(input){const B64=/[A-Za-z0-9+/=_-]/;const raw=String(input).replace(/[\s\u00AD\u200B-\u200F\u2028\u2029\u2060\uFEFF]/g,'');const n=raw.length;
