@@ -2255,7 +2255,7 @@ function lessonBg2(u){const U=UNITS[u],col=U.col,space=u>=8;const rnd=(i,m)=>(ha
  o+='</g></svg>';return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(o)}")`}
 
 /* ============ ÉTAT v3 ============ */
-const KEY='jardin-kunthea-v1';
+const KEY='jardin-kunthea-v1';const DEFNAME='Kunthea';
 const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dParse=s=>{const [y,m,d]=String(s||today()).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const addDays=(s,n)=>{const d=dParse(s);d.setDate(d.getDate()+n);return today(d)};
@@ -2264,7 +2264,7 @@ const yest=()=>addDays(today(),-1);
 const PL=id=>PLANTS.find(p=>p.id===id);
 const ZN=id=>ZONES.find(z=>z.id===id);
 const newDay=()=>({d:today(),xp:0,lessons:0,first:0,s2:0,s3:0,boss:0,rev:0,xok:0,wok:0,dok:0,combo:0,cl:[0,0,0]});
-const fresh=()=>({v:3,name:'Kunthea',coins:40,water:20,earned:0,xp:0,streak:0,last:'',stars:{},errors:{},sound:true,slow:false,early:{},lessons:0,bkAt:0,lastBackup:'',updated:0,
+const fresh=()=>({v:3,name:DEFNAME,coins:40,water:20,earned:0,xp:0,streak:0,last:'',stars:{},errors:{},sound:true,slow:false,early:{},lessons:0,bkAt:0,lastBackup:'',updated:0,
  zones:Object.fromEntries(ZONES.map(z=>[z.id,{on:z.id==='massif'?1:0,cap:z.start}])),
  gz:Object.fromEntries(ZONES.map(z=>[z.id,Array(z.start).fill(null)])),subOpen:{},land:'jardin',lore:{ch:1,pages:{},comp:{jungle:'',espace:''},travel:'',fin:0},
  inv:{seeds:{marguerite:1,tulipe:1},fert:{simple:1,bio:0,miracle:0}},dec:{},act:{days:0,last:''},vis:{last:'',seen:{},wlast:''},day:newDay(),harvests:0,herb:{},herbDone:{},offer:{d:'',bought:0},welcome3:0,km:true,intro:1});
@@ -2322,7 +2322,7 @@ const nm1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 function pop(t){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=(innerWidth/2-20)+'px';d.style.top='80px';document.body.append(d);setTimeout(()=>d.remove(),1000)}
 function petals(n=36){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#f28aad','#f7bccd','#e8577e','#fff','#f6c21c','#7fcf93'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='petal';p.style.left=Math.random()*100+'vw';p.style.background=cs[i%cs.length];p.style.animationDuration=(1.8+Math.random()*1.6)+'s';p.style.animationDelay=Math.random()*.6+'s';document.body.append(p);setTimeout(()=>p.remove(),4200)}}
-function modal(html,btns){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div>${html}<div class="btns">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}" ${b.dis?'disabled':''}>${b.t}</button>`).join('')}</div></div>`;m.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}const b=e.target.closest('[data-i]');if(b){m.remove();res(+b.dataset.i)}});document.body.append(m)})}
+function modal(html,btns){return new Promise(res=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div>${perso(html)}<div class="btns">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}" ${b.dis?'disabled':''}>${b.t}</button>`).join('')}</div></div>`;m.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}const b=e.target.closest('[data-i]');if(b){m.remove();res(+b.dataset.i)}});document.body.append(m)})}
 function addXP(n){const before=level();S.xp+=n;day().xp+=n;const t=today();if(S.last!==t){S.streak=S.last===yest()?S.streak+1:1;S.last=t}return level()>before}
 function gain(n){S.coins+=n;S.earned+=n}
 
@@ -2338,7 +2338,9 @@ function visitDays(){return S.vis.last?Math.max(0,Math.min(3,daysBetween(S.vis.l
 function pending(){const u=unlocked();const inc=u.reduce((a,v)=>a+v.inc,0);return inc?visitDays()*inc:0}
 const waterPerDay=()=>DECOR.filter(d=>d.water&&S.dec[d.id]).reduce((a,d)=>a+d.water,0)+unlocked().reduce((a,v)=>a+(v.wat||0),0);
 function pendingWater(){const per=waterPerDay();if(!per)return 0;const d=S.vis.wlast?Math.max(0,Math.min(3,daysBetween(S.vis.wlast,today()))):1;return d*per}
-const vsay=v=>v.id==='voisine'?DUPONT[hash(today())%DUPONT.length]:v.say;
+const GM=[['Chère ','Cher '],['tu es allée','tu es allé'],['Tu es prête','Tu es prêt'],['Prête pour','Prêt pour'],['Diplômée','Diplômé'],['diplômée','diplômé'],['Vraiment sûre ?','Vraiment sûr ?'],['t’es trompée','t’es trompé'],['Exploratrice','Explorateur'],['Jardinière','Jardinier']];
+const perso=t=>{t=String(t).replace(/Kunthea/g,S.name||'toi');if(S.genre==='m')GM.forEach(([f,m])=>{t=t.split(f).join(m)});return t};
+const vsay=v=>perso(v.id==='voisine'?DUPONT[hash(today())%DUPONT.length]:v.say);
 async function checkNewVisitors(){for(const v of unlocked()){if(v.comp){S.vis.seen[v.id]=1;continue}if(!S.vis.seen[v.id]){S.vis.seen[v.id]=1;if(!S.vis.last)S.vis.last=yest();save();fx('win');await modal(`<div class="mpic"><svg viewBox="-40 -40 80 50">${VISSVG[v.id]}</svg></div><h2>Nouveau visiteur !</h2><p>${esc(nm1(v.n))} arrive dans ton jardin.<br>${v.inc?'+'+usd(v.inc)+' chaque jour.':''}${K('ភ្ញៀវថ្មីមកដល់! ទុកលុយឲ្យអ្នករាល់ថ្ងៃ។')}</p><p style="color:var(--rose)" data-say="${esc(vsay(v))}">« ${esc(vsay(v))} »</p>`,[{t:'Bienvenue !'+K('សូមស្វាគមន៍!'),c:'green'}])}}}
 function quests(){const h=hash(today()),used=new Set();return TIERS.map(([k],i)=>{const L=QUESTS[k];let j=(h>>(i*4))%L.length,n=0;while(used.has(L[j].k)&&n<L.length){j=(j+1)%L.length;n++}used.add(L[j].k);return L[j]})}
 const zoneLvlOk=z=>level()+1>=ZN(z).lvl;
@@ -2372,8 +2374,15 @@ function voiceScore(v){const n=v.name.toLowerCase();let s=0;if(/premium/.test(n)
 function bestVoice(){const L=frVoices();if(!L.length)return null;if(S.voice){const v=L.find(v=>v.voiceURI===S.voice);if(v)return v}return L.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0]}
 const voiceLabel=v=>v.name.replace(/\s*\((fran[cç]ais|french)[^)]*\)/i,'').trim()+(/fr[-_]ca/i.test(v.lang)?' · Canada':/fr[-_]fr/i.test(v.lang)?' · France':'');
 function voiceCard(){const L=frVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)),cur=bestVoice();
- return `<div class="card"><b>La voix</b>${K('សំឡេងអាន')}<p class="intro" style="font-size:14px;margin:4px 0 10px">Choisis la voix la plus agréable, puis touche « Écouter ».${K('ជ្រើសរើសសំឡេងដែលពិរោះបំផុត')}</p>${L.length?`<select id="voix" class="inp" style="padding:10px 12px">${L.map(v=>`<option value="${esc(v.voiceURI)}" ${cur&&cur.voiceURI===v.voiceURI?'selected':''}>${esc(voiceLabel(v))}</option>`).join('')}</select>`:'<p class="intro">Aucune voix française trouvée sur ce téléphone.</p>'}<button class="btn ghost" style="margin-top:10px" data-act="say" data-s="Bonjour Kunthea ! Ton jardin est magnifique aujourd’hui.">Écouter${K('ស្ដាប់')}</button><p class="intro" style="font-size:13px;margin:10px 0 0">Pour une voix plus naturelle sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Français → télécharge « Audrey » ou « Thomas » en version <b>Améliorée</b> ou <b>Premium</b>. Ensuite, ferme et rouvre l’app.${K('ដើម្បីបានសំឡេងធម្មជាតិជាង៖ ការកំណត់ → ភាពងាយស្រួល → ខ្លឹមសារដែលបាននិយាយ → សំឡេង → បារាំង → ទាញយក Audrey (Premium)')}</p></div>`}
+ return `<div class="card"><b>La voix</b>${K('សំឡេងអាន')}<p class="intro" style="font-size:14px;margin:4px 0 10px">Choisis la voix la plus agréable, puis touche « Écouter ».${K('ជ្រើសរើសសំឡេងដែលពិរោះបំផុត')}</p>${L.length?`<select id="voix" class="inp" style="padding:10px 12px">${L.map(v=>`<option value="${esc(v.voiceURI)}" ${cur&&cur.voiceURI===v.voiceURI?'selected':''}>${esc(voiceLabel(v))}</option>`).join('')}</select>`:'<p class="intro">Aucune voix française trouvée sur ce téléphone.</p>'}<button class="btn ghost" style="margin-top:10px" data-act="say" data-s="Bonjour ${esc(S.name)} ! Ton jardin est magnifique aujourd’hui.">Écouter${K('ស្ដាប់')}</button><p class="intro" style="font-size:13px;margin:10px 0 0">Pour une voix plus naturelle sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Français → télécharge « Audrey » ou « Thomas » en version <b>Améliorée</b> ou <b>Premium</b>. Ensuite, ferme et rouvre l’app.${K('ដើម្បីបានសំឡេងធម្មជាតិជាង៖ ការកំណត់ → ភាពងាយស្រួល → ខ្លឹមសារដែលបាននិយាយ → សំឡេង → បារាំង → ទាញយក Audrey (Premium)')}</p></div>`}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{if(typeof tab!=='undefined'&&tab==='me'&&!R)render()})}catch(e){}
+
+async function askName(){if(S.name)return;let v='';
+ await modal(`<div style="font-size:50px">🌱</div><h2>Bienvenue dans ton jardin !</h2><span class="kmalways" lang="km">សូមស្វាគមន៍មកកាន់សួនច្បាររបស់អ្នក!</span><p>Comment tu t’appelles ?<span class="kmalways" lang="km">តើអ្នកឈ្មោះអ្វី?</span></p><input id="nm0" class="inp" autocomplete="given-name" placeholder="Ton prénom" style="text-align:center;font-size:20px">`,[{t:'C’est parti !<span class="kmalways" lang="km">ចាប់ផ្ដើម!</span>',c:'green'}]);
+ v=(window.__nm||'').trim();S.name=v||'toi';
+ const r=await modal(`<div style="font-size:50px">🌷</div><h2>Enchanté, ${esc(S.name)} !</h2><p>Pour bien t’écrire en français :<span class="kmalways" lang="km">ដើម្បីសរសេរមកអ្នកបានត្រឹមត្រូវ៖</span></p>`,[{t:'Je suis une apprenante<span class="kmalways" lang="km">ខ្ញុំជាសិស្សស្រី</span>',c:'green'},{t:'Je suis un apprenant<span class="kmalways" lang="km">ខ្ញុំជាសិស្សប្រុស</span>',c:'green'}]);
+ S.genre=r===1?'m':'f';save();render()}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='nm0')window.__nm=e.target.value});
 
 /* ============ v4 : LE CARNET DE JEANINE ============ */
 const planted=id=>allPlants().some(([,,p])=>p.id===id);
@@ -2441,7 +2450,7 @@ const CARNET=[
   km:'អ្នកបានបញ្ចប់កម្រិត A2 ទាំងមូល! អ្នករួចរាល់សម្រាប់ការប្រឡង DELF A2។ សូមអបអរសាទរ!',
   gift:'Cadeau : +1 000 $ et le titre « Diplômée du jardin ».',
   fx:()=>{S.lore.fin=1;gain(1000)}}];
-const pageTxt=p=>typeof p.txt==='function'?p.txt():p.txt;
+const pageTxt=p=>perso(typeof p.txt==='function'?p.txt():p.txt);
 const sents=t=>t.split(/(?<=[.!?…»])\s+(?=[«A-ZÀÂÉÈÊÎÔÙÇ])/).map(s=>s.trim()).filter(Boolean);
 const pageBody=p=>`<div class="page ${p.by==='j'?'jnote':''}">${p.by==='j'?'<div class="pby">Carnet de Jeanine</div>':''}<h3>${esc(p.t)}</h3><p>${sents(pageTxt(p)).map(s=>`<span class="sent" data-say="${esc(s)}">${esc(s)}</span>`).join(' ')}</p>${K(p.km)}</div>`;
 const setPath=(o,k,v)=>{const ks=k.split('.');let t=o;while(ks.length>1)t=t[ks.shift()];t[ks[0]]=v};
@@ -2721,8 +2730,8 @@ async function intro(){if(!S.intro||S.welcome3)return;S.intro=0;save();
  ${step(4,'Un beau jardin attire des visiteurs et ouvre de nouveaux terrains.','សួនច្បារស្អាត នាំភ្ញៀវមកលេង ហើយបើកដីថ្មី។')}
  ${step(5,'Chaque jour, 3 défis te donnent des cadeaux.','រៀងរាល់ថ្ងៃ មានបេសកកម្ម ៣ ដែលផ្ដល់រង្វាន់។')}
  <p class="intro" style="font-size:13px">Tu peux cacher le khmer dans l’onglet « Moi ».<span class="kmalways" lang="km">អ្នកអាចបិទភាសាខ្មែរនៅក្នុងផ្ទាំង « Moi »។</span></p>`,[{t:'C’est parti !<span class="kmalways" lang="km">ចាប់ផ្ដើម!</span>',c:'green'}])}
-function render(){top();const nt=tab==='herb'||tab==='carnet'?'garden':tab;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===nt));$('#view').innerHTML={home,garden,shop,review,me,herb,carnet}[tab]();if(tab==='me'){const i=$('#nm');i.addEventListener('change',()=>{S.name=i.value.trim()||'Kunthea';save();top()});const vx=$('#voix');vx&&vx.addEventListener('change',()=>{S.voice=vx.value;save();speak('Bonjour ! Voici ma voix.')})}}
-document.body.classList.toggle('nokm',!S.km);day();save();render();welcome3().then(intro).then(welcome4).then(checkLoreSoon);
+function render(){top();const nt=tab==='herb'||tab==='carnet'?'garden':tab;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===nt));$('#view').innerHTML=perso({home,garden,shop,review,me,herb,carnet}[tab]());if(tab==='me'){const i=$('#nm');i.addEventListener('change',()=>{S.name=i.value.trim()||DEFNAME||'toi';save();top()});const vx=$('#voix');vx&&vx.addEventListener('change',()=>{S.voice=vx.value;save();speak('Bonjour ! Voici ma voix.')})}}
+document.body.classList.toggle('nokm',!S.km);day();save();render();welcome3().then(askName).then(intro).then(welcome4).then(checkLoreSoon);
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}}catch(e){}
 
 async function welcome4(){if(S.w4||S.intro)return;S.w4=1;save();
